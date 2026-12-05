@@ -1,4 +1,6 @@
-# SeeForMe AI — v0.3
+<p align="center"><img src="mobile/assets/logo.png" width="420" alt="Közqaras"></p>
+
+# Közqaras (SeeForMe AI) — v0.3
 
 > ## 📱 Mac жоқ па? `mobile-expo/` нұсқасын қолданыңыз
 > **`mobile-expo/`**: iPhone-да да, Android-та да **Expo Go** арқылы Windows-тан бірден ашылады. Ол дәл осы `backend/` серверіне қосылады және барлық функциясы бар (тірі камера, қазақша AI дауысы, 7 режим, дауыспен басқару, SOS, радар, 3 тіл, қаріп өлшемі мен шрифт, контраст).

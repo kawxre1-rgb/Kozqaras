@@ -38,10 +38,13 @@ jobs:
         run: python3 setup_platforms.py || true
 
       - name: Set app name
-        run: sed -i 's/android:label="[^"]*"/android:label="Kozqaras"/' android/app/src/main/AndroidManifest.xml
+        run: sed -i 's/android:label="[^"]*"/android:label="Közqaras"/' android/app/src/main/AndroidManifest.xml
 
       - name: Get packages
         run: flutter pub get
+
+      - name: App icon (Közqaras logo)
+        run: dart run flutter_launcher_icons
 
       - name: Check code (errors only)
         run: flutter analyze --no-fatal-infos --no-fatal-warnings lib
@@ -60,7 +63,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.3.${{ github.run_number }}
-          name: Kozqaras v0.3.${{ github.run_number }} (Android)
+          name: Közqaras v0.3.${{ github.run_number }} (Android)
           body: |
             Android телефонға орнату: төмендегі **Kozqaras.apk** файлын жүктеп, ашыңыз.
             «Белгісіз көздерден орнатуға» рұқсат сұраса, рұқсат беріңіз.
