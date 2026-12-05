@@ -10,8 +10,9 @@ android {
         applicationId 'kz.kozqaras.app'
         minSdk 24
         targetSdk 35
-        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
-        versionName "1.0.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+        def run = System.getenv('GITHUB_RUN_NUMBER') ?: '1'
+        versionCode = run.toInteger()
+        versionName = "1.0." + run
     }
 
     // Хакатон/демо кілті: әр жаңа APK ескісінің үстінен орнатылуы үшін тұрақты қолтаңба.
