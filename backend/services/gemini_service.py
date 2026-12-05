@@ -1,11 +1,14 @@
 """Google Gemini API (тегін деңгей) — суретті және дауысты талдау.
 
 Кілт backend/.env файлында: GEMINI_API_KEY=...
-Модель автоматты таңдалады: қолжетімді ең жаңа Flash модель. Лимит біткенде келесі модельге ауысады.
+Бірнеше кілт (әр түрлі Google аккаунттан) үтір арқылы: GEMINI_API_KEYS=кілт1,кілт2,кілт3
+Модель автоматты таңдалады: қолжетімді Flash модельдер. Лимит (429) біткенде алдымен
+келесі модельге, сосын келесі кілтке ауысады — әр модельдің және әр жобаның өз лимиті бар.
 """
 import json
 import os
 import re
+import time
 
 import httpx
 from dotenv import load_dotenv
@@ -16,13 +19,32 @@ BASE = "https://generativelanguage.googleapis.com/v1beta"
 _models: list[str] | None = None
 
 
+def _valid(key: str) -> bool:
+    return bool(key) and "your" not in key.lower() and "..." not in key
+
+
+def api_keys() -> list[str]:
+    raw = os.getenv("GEMINI_API_KEYS", "") + "," + os.getenv("GEMINI_API_KEY", "")
+    keys: list[str] = []
+    for k in raw.split(","):
+        k = k.strip()
+        if _valid(k) and k not in keys:
+            keys.append(k)
+    return keys
+
+
 def api_key() -> str:
-    return os.getenv("GEMINI_API_KEY", "").strip()
+    keys = api_keys()
+    return keys[0] if keys else ""
 
 
 def is_configured() -> bool:
-    key = api_key()
-    return bool(key) and "your" not in key.lower() and "..." not in key
+    return bool(api_keys())
+
+
+# (кілт, модель) → лимит біткен уақыт: қайта-қайта сынап уақыт жоғалтпау үшін
+_exhausted: dict[tuple[str, str], float] = {}
+_COOLDOWN = 60.0  # секунд; минуттық лимит осы уақытта жаңарады
 
 
 class GeminiError(Exception):
@@ -53,7 +75,7 @@ async def _vision_models(client: httpx.AsyncClient) -> list[str]:
              if "generateContent" in m.get("supportedGenerationMethods", [])]
     bad = re.compile(r"(tts|image|live|audio|embed|veo|imagen|robotics|computer|native)", re.I)
     flash = sorted([n for n in names if "flash" in n and not bad.search(n)], key=_score, reverse=True)
-    _models = flash[:4] or ["gemini-flash-latest"]
+    _models = flash[:6] or ["gemini-flash-latest"]
     return _models
 
 
@@ -81,9 +103,13 @@ async def generate(parts: list[dict]) -> dict:
             models = await _vision_models(client)
         except httpx.HTTPError as e:
             raise GeminiError(str(e), "net") from e
-        for name in models:
+        attempts = [(k, m) for k in api_keys() for m in models]
+        # лимиті жақында біткендерді соңына қоямыз
+        now = time.time()
+        attempts.sort(key=lambda km: _exhausted.get(km, 0) > now - _COOLDOWN)
+        for key, name in attempts:
             try:
-                r = await client.post(f"{BASE}/models/{name}:generateContent", params={"key": api_key()}, json=body)
+                r = await client.post(f"{BASE}/models/{name}:generateContent", params={"key": key}, json=body)
             except httpx.HTTPError as e:
                 raise GeminiError(str(e), "net") from e
             if r.status_code == 200:
@@ -92,6 +118,8 @@ async def generate(parts: list[dict]) -> dict:
                 return _parse(text)
             msg = r.json().get("error", {}).get("message", r.text) if r.headers.get("content-type", "").startswith("application/json") else r.text
             last = GeminiError(msg, "limit" if r.status_code == 429 else "key" if r.status_code in (400, 401, 403) else "net")
+            if r.status_code == 429:
+                _exhausted[(key, name)] = time.time()
             if r.status_code not in (429, 403, 404):
-                break  # басқа қате — келесі модельді сынаудың мәні жоқ
+                break  # басқа қате — келесі нұсқаны сынаудың мәні жоқ
     raise last or GeminiError("Unknown error")
