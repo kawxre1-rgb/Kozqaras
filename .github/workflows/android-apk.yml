@@ -1,0 +1,65 @@
+# Flutter (mobile/) нұсқасынан Android APK жинау.
+# GitHub-қа push жасалғанда немесе Actions → «Android APK (Flutter)» → Run workflow басылғанда іске қосылады.
+# Дайын APK «Releases» бөліміне шығады: телефоннан сілтеме арқылы жүктеуге болады.
+name: Android APK (Flutter)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['mobile/**', '.github/workflows/android-apk.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Create Android platform folder
+        run: flutter create . --platforms=android --org kz.kozqaras --project-name see_for_me_ai
+
+      - name: Add permissions (camera, mic, location, SOS, http server)
+        run: python3 setup_platforms.py || true
+
+      - name: Set app name
+        run: sed -i 's/android:label="[^"]*"/android:label="Kozqaras"/' android/app/src/main/AndroidManifest.xml
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Build release APK
+        run: |
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk Kozqaras.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kozqaras-apk
+          path: mobile/Kozqaras.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.3.${{ github.run_number }}
+          name: Kozqaras v0.3.${{ github.run_number }} (Android)
+          body: |
+            Android телефонға орнату: төмендегі **Kozqaras.apk** файлын жүктеп, ашыңыз.
+            «Белгісіз көздерден орнатуға» рұқсат сұраса, рұқсат беріңіз.
+            Қосымшада ⚙️ Баптаулар → Сервер мекенжайы өрісіне серверіңіздің мекенжайын жазыңыз.
+          files: mobile/Kozqaras.apk

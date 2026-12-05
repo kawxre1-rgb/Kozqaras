@@ -1,0 +1,52 @@
+{
+  "expo": {
+    "name": "SeeForMe AI",
+    "slug": "seeforme-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Жанар айналаңызды сипаттау үшін камераны пайдаланады.",
+        "NSMicrophoneUsageDescription": "Жанарды дауыспен басқару үшін микрофон керек.",
+        "NSLocationWhenInUseUsageDescription": "SOS хабарламасына орныңызды қосу үшін керек."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#FFD400",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Жанарды дауыспен басқару үшін микрофон керек."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Жанар айналаңызды сипаттау үшін камераны пайдаланады.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "SOS хабарламасына орныңызды қосу үшін керек."
+        }
+      ],
+      "expo-font"
+    ],
+    "backgroundColor": "#0B0B0B"
+  }
+}
