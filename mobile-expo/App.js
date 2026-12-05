@@ -267,7 +267,7 @@ function App() {
     return (
       <Ui.Provider value={ui}>
         <SafeAreaView style={[s.root, { alignItems: 'center', justifyContent: 'center', padding: 24 }]}>
-          <Txt style={{ fontSize: 40, fontWeight: '800', color: th.accent, marginBottom: 16 }}>👁 SeeForMe</Txt>
+          <Txt style={{ fontSize: 40, fontWeight: '800', color: th.accent, marginBottom: 16 }}>Közqaras</Txt>
           <Txt style={{ fontSize: 22, textAlign: 'center', marginBottom: 24 }}>{t.perm}</Txt>
           <Pressable style={s.shoot} onPress={() => (perm.canAskAgain ? requestPerm() : Linking.openSettings())} accessibilityRole="button">
             <Txt style={s.shootText}>{t.permBtn}</Txt>
@@ -287,7 +287,7 @@ function App() {
         {/* Тақырып */}
         <View style={s.header}>
           <View style={{ flex: 1 }}>
-            <Txt style={{ fontSize: 26, fontWeight: '800', color: th.onHead }} accessibilityRole="header">👁 SeeForMe AI</Txt>
+            <Txt style={{ fontSize: 26, fontWeight: '800', color: th.onHead }} accessibilityRole="header">Közqaras</Txt>
             <Txt style={{ fontSize: 13, fontWeight: '700', color: th.onHead }}>
               {online === false ? '🔴 ' : online ? '🟢 ' : ''}{t.tag}
             </Txt>
