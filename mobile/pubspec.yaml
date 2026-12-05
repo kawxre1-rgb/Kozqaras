@@ -1,7 +1,7 @@
 name: see_for_me_ai
 description: SeeForMe AI accessibility assistant mobile app.
 publish_to: "none"
-version: 0.2.0+2
+version: 0.3.3+3
 
 environment:
   sdk: ">=3.3.0 <4.0.0"

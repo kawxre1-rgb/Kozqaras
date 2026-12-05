@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../l10n.dart';
 import '../services/settings_service.dart';
+import '../services/api_service.dart';
 
 /// Баптаулар: тіл, қаріп өлшемі, шрифт, контраст, дауыс, SOS нөмірі, аллергендер, сервер.
 class SettingsScreen extends StatefulWidget {
@@ -16,6 +17,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late final _phone = TextEditingController(text: s.sosPhone);
   late final _allergens = TextEditingController(text: s.allergens);
   late final _server = TextEditingController(text: s.serverUrl);
+
+  bool _checking = false;
+  String? _checkMsg;
+
+  Future<void> _check() async {
+    s.update((x) => x.serverUrl = _server.text.trim());
+    setState(() {
+      _checking = true;
+      _checkMsg = null;
+    });
+    final err = await ApiService().health();
+    if (!mounted) return;
+    setState(() {
+      _checking = false;
+      _checkMsg = err == null ? L.t('connOk') : '${L.t('connFail')} $err';
+    });
+  }
 
   static const fonts = ['system', 'Noto Sans', 'PT Sans', 'Noto Serif'];
 
@@ -146,6 +164,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 keyboardType: TextInputType.url,
                 decoration: const InputDecoration(hintText: 'http://192.168.1.10:8000', border: OutlineInputBorder()),
                 onChanged: (v) => s.update((x) => x.serverUrl = v.trim()),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                icon: _checking
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.wifi_find),
+                label: Text(_checkMsg ?? L.t('check'), style: const TextStyle(fontSize: 16)),
+                onPressed: _checking ? null : _check,
               ),
               const SizedBox(height: 24),
               FilledButton(

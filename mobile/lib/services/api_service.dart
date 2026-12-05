@@ -1,10 +1,43 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:async';
 import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart';
 import '../models/ai_result.dart';
 import 'settings_service.dart';
 
+/// Сервер қатесі (мысалы, Gemini кілті жоқ) — хабарламасы пайдаланушыға көрсетіледі
+class ServerException implements Exception {
+  final String message;
+  ServerException(this.message);
+  @override
+  String toString() => message;
+}
+
 class ApiService {
+  // Сервер жауап бермесе, 8 секундта қосылу тоқтатылады (бұрын шексіз күтетін)
+  static final http.Client _client =
+      IOClient(HttpClient()..connectionTimeout = const Duration(seconds: 8));
+
+  /// Серверді тексеру: null — бәрі дұрыс, әйтпесе себебі
+  Future<String?> health() async {
+    try {
+      final r = await _client.get(Uri.parse('$_base/api/health')).timeout(const Duration(seconds: 10));
+      final j = jsonDecode(utf8.decode(r.bodyBytes));
+      if (r.statusCode != 200) return 'HTTP ${r.statusCode}';
+      if (j['ai'] != true) return 'AI off: GEMINI_API_KEY (.env)';
+      return null;
+    } on TimeoutException {
+      return 'timeout: $_base';
+    } catch (e) {
+      return '$e';
+    }
+  }
+
+  Future<http.Response> _send(http.MultipartRequest request, Duration timeout) async {
+    final streamed = await _client.send(request).timeout(timeout);
+    return http.Response.fromStream(streamed).timeout(timeout);
+  }
   String get _base => AppSettings.instance.serverUrl.replaceAll(RegExp(r'/+$'), '');
 
   /// Ортақ өрістер: тіл, дауыс жылдамдығы, серверден дайын аудио керек пе
@@ -28,12 +61,15 @@ class ApiService {
     request.fields.addAll(_common());
     request.fields.addAll(fields);
 
-    final streamed = await request.send().timeout(const Duration(seconds: 90));
-    final response = await http.Response.fromStream(streamed);
-    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-
+    final response = await _send(request, const Duration(seconds: 60));
+    dynamic decoded;
+    try {
+      decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    } catch (_) {
+      throw ServerException('HTTP ${response.statusCode}');
+    }
     if (response.statusCode >= 400) {
-      throw Exception(decoded['detail'] ?? 'Сервер қатесі: ${response.statusCode}');
+      throw ServerException('${decoded is Map ? (decoded['detail'] ?? '') : ''} (HTTP ${response.statusCode})');
     }
     return AiResult.fromJson(decoded as Map<String, dynamic>);
   }
@@ -58,8 +94,8 @@ class ApiService {
     final request = http.MultipartRequest('POST', Uri.parse('$_base/api/voice-command'));
     request.files.add(await http.MultipartFile.fromPath('audio', audio.path));
     request.fields['has_photo'] = hasPhoto ? 'true' : 'false';
-    final streamed = await request.send().timeout(const Duration(seconds: 60));
-    final response = await http.Response.fromStream(streamed);
+    final response = await _send(request, const Duration(seconds: 45));
+    if (response.statusCode >= 400) throw ServerException('HTTP ${response.statusCode}');
     return jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
   }
 
@@ -67,7 +103,7 @@ class ApiService {
   Future<String?> tts(String text) async {
     final s = AppSettings.instance;
     try {
-      final r = await http.post(Uri.parse('$_base/api/tts'), body: {
+      final r = await _client.post(Uri.parse('$_base/api/tts'), body: {
         'text': text,
         'language': s.language,
         'speed': s.speechSpeed.toStringAsFixed(2),
