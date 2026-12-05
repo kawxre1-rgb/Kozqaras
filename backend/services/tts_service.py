@@ -13,6 +13,7 @@ VOICES = {
     "kk": os.getenv("TTS_VOICE_KK", "kk-KZ-AigulNeural"),
     "ru": os.getenv("TTS_VOICE_RU", "ru-RU-SvetlanaNeural"),
     "en": os.getenv("TTS_VOICE_EN", "en-US-JennyNeural"),
+    "tr": os.getenv("TTS_VOICE_TR", "tr-TR-EmelNeural"),
 }
 
 

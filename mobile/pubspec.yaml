@@ -1,7 +1,7 @@
 name: see_for_me_ai
 description: SeeForMe AI accessibility assistant mobile app.
 publish_to: "none"
-version: 0.3.4+4
+version: 0.2.0+2
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -27,20 +27,6 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
-  flutter_launcher_icons: any
 
 flutter:
   uses-material-design: true
-  assets:
-    - assets/logo.png
-    - assets/icon.png
-
-# Қосымша белгішесі (Közqaras логотипі): dart run flutter_launcher_icons
-flutter_launcher_icons:
-  android: true
-  ios: true
-  remove_alpha_ios: true
-  image_path: assets/icon.png
-  adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: assets/icon_foreground.png
-  min_sdk_android: 24

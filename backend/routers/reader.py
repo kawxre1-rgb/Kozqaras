@@ -1,6 +1,6 @@
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException
 from services.ocr_service import extract_text
-from services.gemini_service import is_configured
+from services.vision_service import is_configured
 from services.vision_service import analyze_image
 from routers.vision import with_audio
 

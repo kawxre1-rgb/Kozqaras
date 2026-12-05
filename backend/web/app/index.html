@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="kk" translate="no" class="notranslate">
+<head>
+<meta name="google" content="notranslate">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0147DA">
+<title>Kozqaras — қосымша</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Noto+Sans:wght@400;700;800&family=PT+Sans:wght@400;700&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Kozqaras — веб-нұсқа: iPhone/Android Safari/Chrome арқылы ашылады, сервердің /api эндпоинттерін қолданады */
+:root{--bg:#F5F8FF;--card:#FFFFFF;--ink:#0B1B48;--sub:#4A5B7A;--acc:#0147DA;--onacc:#fff;--line:#0147DA;--soft:#EAF1FF;--navy:#03248B;--red:#E5243B;--green:#1E9E5B;--hdr:#fff;--onhdr:#03248B;--scale:1;--font:system-ui,-apple-system,"Segoe UI",sans-serif}
+:root.contrast{--bg:#0B0B0B;--card:#181818;--ink:#fff;--sub:#ccc;--acc:#FFD400;--onacc:#0B0B0B;--line:#FFD400;--soft:#222;--navy:#FFD400;--hdr:#FFD400;--onhdr:#0B0B0B}
+*{box-sizing:border-box;min-width:0}
+html{font-size:calc(16px * var(--scale))}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.4;padding-bottom:env(safe-area-inset-bottom)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:4px solid var(--acc);outline-offset:2px}
+header{background:var(--hdr);color:var(--onhdr);border-bottom:1px solid #D5E1FA;box-shadow:0 2px 10px rgba(3,36,139,.06);padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:5}
+header h1{margin:0;font:900 1.35rem/1.1 Montserrat,"Noto Sans",sans-serif;letter-spacing:.02em}
+header h1 a{display:flex;align-items:center;gap:8px}
+header h1 img{height:30px;width:auto}
+:root.contrast header h1 img{filter:brightness(0)}
+header p{margin:0;font-size:.8rem;font-weight:700}
+.hb{min-height:52px;min-width:52px;border-radius:14px;border:2.5px solid var(--onhdr);background:transparent;font-size:1.4rem;color:var(--onhdr)}
+.sos{background:var(--red);border-color:var(--red);color:#fff;font-weight:900;font-size:1.1rem;padding:0 12px}
+main{padding:12px;max-width:720px;margin:0 auto}
+.cam{position:relative;aspect-ratio:3/4;max-height:58vh;width:100%;border-radius:20px;overflow:hidden;background:#111;border:3px solid var(--line)}
+.cam video,.cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px;font-weight:800;font-size:1.3rem;color:#FFD400;background:rgba(0,0,0,.5)}
+.ov.on{display:flex}
+.ov.rec{background:rgba(229,36,59,.65);color:#fff}
+.spin{width:48px;height:48px;border:5px solid #ffffff55;border-top-color:#fff;border-radius:50%;animation:r 1s linear infinite;margin-bottom:10px}
+@keyframes r{to{transform:rotate(360deg)}}
+.badge{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:var(--red);color:#fff;font-weight:800;padding:3px 12px;border-radius:99px;display:none}
+.hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.arrow{position:absolute;top:40%;font-size:4rem;display:none}
+.camerr{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;color:#fff;font-size:1.1rem}
+.modes{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px;scroll-snap-type:x mandatory}
+.mode{flex:none;scroll-snap-align:start;width:calc(104px * min(var(--scale),1.5));min-height:88px;border-radius:16px;border:3px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:.8rem;text-align:center;padding:6px}
+.mode b{font-size:1.7rem;line-height:1}
+.mode[aria-pressed=true]{background:var(--acc);color:var(--onacc)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.big{flex:2 1 200px;min-height:68px;border:0;border-radius:18px;background:var(--acc);color:var(--onacc);font-weight:800;font-size:1.3rem}
+.big:disabled{opacity:.6}
+.btn{flex:1 1 140px;min-height:58px;border-radius:16px;border:3px solid var(--line);background:transparent;font-weight:800}
+.btn.on{background:var(--red);border-color:var(--red);color:#fff}
+.mic{width:100%;min-height:64px;margin-top:10px;border-radius:18px;border:3px solid var(--line);background:var(--card);font-weight:800;font-size:1.05rem;user-select:none;-webkit-user-select:none;touch-action:none}
+.mic.on{background:var(--red);border-color:var(--red);color:#fff}
+.small{color:var(--sub);font-size:.8rem;text-align:center;margin:6px 0 0}
+label.l,.lbl{display:block;font-weight:800;margin:14px 0 6px}
+.inp{width:100%;min-height:54px;border:3px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px;font-size:1.05rem}
+.card{margin-top:14px;padding:16px;border-radius:20px;background:var(--card);border:3px solid transparent}
+.card.warn{border-color:var(--red)}
+.alert{display:none;background:var(--red);color:#fff;border-radius:12px;padding:10px 12px;font-weight:800;margin-bottom:10px}
+.heard{margin:0 0 6px;color:var(--sub);font-size:.95rem;font-style:italic}
+.say{font-size:1.4rem;font-weight:700;line-height:1.35;margin:0;white-space:pre-wrap}
+.bar{height:12px;border-radius:99px;background:#3335;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:var(--green)}
+.chips{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+@media(min-width:620px){.chips{grid-template-columns:1fr 1fr}}
+.chips button{min-height:68px;border-radius:18px;border:3px solid var(--line);background:var(--card,transparent);color:inherit;padding:10px 16px;font-weight:800;font-size:1.3rem;line-height:1.25;text-align:left;display:flex;align-items:center;gap:12px;cursor:pointer}
+.chips button i{flex:none;font-style:normal;width:38px;height:38px;border-radius:50%;background:var(--acc);color:var(--onacc);display:grid;place-items:center;font-size:1.1rem}
+.chips button:active,.chips button.on{background:var(--acc);color:var(--onacc)}
+.chips button.on i{background:var(--onacc);color:var(--acc)}
+.pcard{margin-top:14px;border:3px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card)}
+.pcard h3{margin:0;padding:12px 16px;background:var(--acc);color:var(--onacc);font-size:1.35rem;line-height:1.25}
+.pcard h3 small{display:block;font-size:.95rem;font-weight:600;opacity:.9}
+.prow{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-top:2px solid var(--soft,#eaf1ff);font-size:1.15rem;cursor:pointer}
+.prow:first-of-type{border-top:0}
+.prow .ic{font-size:1.5rem;line-height:1.2;flex:none}
+.prow b{display:block;font-size:.85rem;color:var(--sub);font-weight:700}
+.prow span{font-weight:800}
+.prow.bad{background:#fde7ea;color:#9b0f22}.prow.bad b{color:#9b0f22}
+.prow.good{background:#e3f6ec;color:#0d5c33}.prow.good b{color:#0d5c33}
+.prow.unk span{color:var(--sub)}
+:root.contrast .prow.bad,:root.contrast .prow.good{background:transparent;color:inherit}
+.algNote{margin:8px 0 0;padding:10px 14px;border-radius:14px;border:2px dashed var(--line);font-weight:700;font-size:1rem;cursor:pointer;background:transparent;width:100%;text-align:left;color:inherit}
+.algSeg{margin-top:8px}
+.medBox .chips{grid-template-columns:1fr 1fr}
+.medBox .chips button{min-height:60px;font-size:1.1rem}
+.medBox .chips button[aria-pressed=true]{background:var(--acc);color:var(--onacc)}
+.disc{margin:0;padding:12px 16px;border-top:2px solid var(--soft,#eaf1ff);font-size:1rem;font-weight:700;color:var(--sub);background:var(--soft,#eaf1ff)}
+.walkBox{margin-top:8px}
+.vrow{display:flex;gap:8px;margin-top:8px}.vrow button{flex:1;min-height:64px;border-radius:16px;border:3px solid var(--line);background:var(--card);font-weight:800;font-size:1.15rem;color:inherit}
+.vrow button.main{background:var(--acc);color:var(--onacc);border-color:var(--acc);flex:2}
+.vrow button.on{background:var(--red);border-color:var(--red);color:#fff}
+.matchBanner{display:none;background:var(--green);color:#fff;border-radius:14px;padding:14px;font-weight:800;font-size:1.3rem;margin-bottom:10px}
+.listenSmall{width:100%;margin-top:8px;min-height:56px;border-radius:16px;border:3px solid var(--line);background:transparent;color:inherit;font-weight:800;font-size:1.1rem}
+.listenQs{width:100%;margin-top:10px;min-height:60px;border-radius:18px;border:0;background:var(--acc);color:var(--onacc);font-size:1.2rem;font-weight:800}
+.ask{display:none}
+.askrow{display:flex;gap:8px}
+.askrow button{min-width:56px;border:0;border-radius:14px;background:var(--acc);color:var(--onacc);font-size:1.5rem;font-weight:800}
+.hist li{border-left:5px solid var(--acc);padding:6px 10px;margin-bottom:8px;list-style:none;font-size:.9rem}
+.hist ol{padding:0;margin:0}
+.hist b{display:block;color:var(--sub);font-size:.75rem}
+dialog{border:3px solid var(--line);border-radius:20px;background:var(--bg);color:var(--ink);width:min(560px,94vw);max-height:90vh;padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.75)}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{min-height:48px;min-width:60px;border-radius:12px;border:3px solid var(--line);background:transparent;font-weight:800;padding:0 12px}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--onacc)}
+.preview{margin-top:10px;padding:12px;border:2px solid var(--line);border-radius:12px}
+.sosd{border-color:var(--red)}
+.sosmsg{background:var(--card);padding:12px;border-radius:12px;white-space:pre-wrap;margin:12px 0}
+.sosbtn{display:flex;align-items:center;justify-content:center;min-height:58px;border-radius:14px;margin-top:10px;font-weight:800;text-decoration:none;background:#333;color:#fff}
+.sosbtn.red{background:var(--red)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Kozqaras көк-ақ стилі (эмблема бойынша). Жоғары контраст режимі бұл ережелерді өшіреді */
+:root:not(.contrast) .mode{border:2px solid #D5E1FA;box-shadow:0 4px 12px rgba(3,36,139,.06)}
+:root:not(.contrast) .mode[aria-pressed=true]{border-color:var(--acc);box-shadow:0 8px 18px rgba(1,71,218,.28)}
+:root:not(.contrast) .big{box-shadow:0 10px 22px rgba(1,71,218,.28)}
+:root:not(.contrast) .btn{border-width:2px}
+:root:not(.contrast) .mic{border-width:2px;background:var(--soft);color:var(--navy)}
+:root:not(.contrast) .card{box-shadow:0 8px 24px rgba(3,36,139,.08);border-color:#E3EBFB}
+:root:not(.contrast) .cam{border:0;box-shadow:0 14px 30px rgba(3,36,139,.22)}
+:root:not(.contrast) .chips button,:root:not(.contrast) .seg button{border-width:2px}
+:root:not(.contrast) .hist li{background:var(--soft);border-radius:0 12px 12px 0}
+header h1,dialog h2{font-family:Montserrat,var(--font)}
+.ov{color:#fff}
+.mic.on,.btn.on{color:#fff}
+
+</style>
+</head>
+<body>
+<header>
+  <div style="flex:1">
+    <h1><a href="/" style="color:inherit;text-decoration:none"><img src="/emblem.webp" alt="" width="49" height="30"><span translate="no" class="notranslate">KÖZQARAS</span></a></h1>
+    <p id="tag">Камераны бағыттаңыз — бірден айтып беремін</p>
+  </div>
+  <button class="hb sos" id="sosBtn" aria-label="SOS">SOS</button>
+  <button class="hb" id="setBtn" aria-label="Баптаулар">⚙️</button>
+</header>
+
+<main>
+  <div class="cam" id="cam" role="button" aria-label="">
+    <video id="video" playsinline muted autoplay></video>
+    <img id="still" alt="" hidden>
+    <div class="camerr" id="camerr"></div>
+    <div class="arrow" id="arrow"></div>
+    <div class="badge" id="live">● LIVE</div>
+    <div class="ov" id="busy"><div class="spin"></div><span id="busyT"></span></div>
+    <div class="ov rec" id="recov"></div>
+    <div class="hint" id="hint"></div>
+  </div>
+  <input type="file" id="file" accept="image/*" capture="environment" hidden>
+
+  <div class="modes" id="modes" role="group"></div>
+
+  <div class="walkBox" id="walkBox" hidden>
+    <label class="l" for="vehicle" id="vq"></label>
+    <input class="inp" id="vehicle" autocomplete="off">
+    <div class="vrow"><button type="button" class="main" id="vSay"></button><button type="button" id="vClear"></button></div>
+  </div>
+  <div class="medBox" id="medBox" hidden>
+    <span class="l" id="symQ"></span>
+    <button type="button" class="listenSmall" id="symListen"></button>
+    <div class="chips" id="symChips"></div>
+    <span class="l" id="hQ" style="margin-top:14px;display:block"></span>
+    <button type="button" class="listenSmall" id="hListen"></button>
+    <div class="chips" id="hChips"></div>
+  </div>
+  <button type="button" class="algNote" id="algNote" hidden></button>
+  <div id="findBox" hidden>
+    <label class="l" for="target" id="tq"></label>
+    <input class="inp" id="target" autocomplete="off">
+  </div>
+
+  <div class="row">
+    <button class="big" id="shoot"></button>
+    <button class="btn" id="liveBtn" hidden></button>
+  </div>
+  <button class="mic" id="mic"></button>
+  <button class="btn" id="hfBtn" style="width:100%;margin-top:10px"></button>
+  <p class="small" id="cmdHelp"></p>
+
+  <section class="card" id="card" aria-live="polite">
+    <div class="matchBanner" id="matchBanner"></div>
+    <div class="alert" id="alert"></div>
+    <p class="heard" id="heard"></p>
+    <p class="say" id="say"></p>
+    <div class="pcard" id="pcard" hidden></div>
+    <div class="pcard" id="mcard" hidden></div>
+    <div class="pcard" id="vcard" hidden></div>
+    <div id="confBox" hidden>
+      <div class="small" style="text-align:left;margin-top:10px" id="confT"></div>
+      <div class="bar"><i id="confBar"></i></div>
+    </div>
+    <div class="row"><button class="btn" id="again"></button></div>
+    <div class="ask" id="ask">
+      <label class="l" for="q" id="aq"></label>
+      <form class="askrow" id="qf"><input class="inp" id="q" autocomplete="off"><button aria-label="→">→</button></form>
+      <button type="button" class="listenQs" id="listenQs"></button>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="hist" id="histBox" hidden><div class="lbl" id="histT"></div><ol id="hist"></ol></div>
+  </section>
+</main>
+
+<!-- Баптаулар -->
+<dialog id="setD">
+  <h2 id="setH" style="margin:0;color:var(--acc)"></h2>
+  <span class="lbl" id="lLang"></span>
+  <div class="seg" id="segLang"><button data-v="kk">Қазақша</button><button data-v="ru">Русский</button><button data-v="en">English</button><button data-v="tr">Türkçe</button></div>
+  <span class="lbl" id="lSize"></span>
+  <div class="seg" id="segSize"><button data-v="-">A−</button><button data-v="1">100%</button><button data-v="1.25">125%</button><button data-v="1.5">150%</button><button data-v="2">200%</button><button data-v="+">A+</button></div>
+  <span class="lbl" id="lFont"></span>
+  <div class="seg" id="segFont"><button data-v="system" id="fSys"></button><button data-v="Noto Sans" style="font-family:'Noto Sans'">Noto Sans</button><button data-v="PT Sans" style="font-family:'PT Sans'">PT Sans</button><button data-v="Noto Serif" style="font-family:'Noto Serif'">Noto Serif</button></div>
+  <div class="preview" id="preview"></div>
+  <span class="lbl" id="lContrast"></span>
+  <div class="seg" id="segContrast"><button data-v="1" id="cOn"></button><button data-v="0" id="cOff"></button></div>
+  <span class="lbl" id="lRate"></span>
+  <div class="seg" id="segRate"><button data-v="0.8">0.8×</button><button data-v="1">1×</button><button data-v="1.25">1.25×</button><button data-v="1.5">1.5×</button></div>
+  <span class="lbl" id="lVoice"></span>
+  <div class="seg" id="segVoice"><button data-v="1" id="vAI"></button><button data-v="0" id="vPhone"></button></div>
+  <label class="l" for="contact" id="lContact"></label>
+  <input class="inp" id="contact" type="tel" placeholder="+7 701 123 45 67">
+  <label class="l" for="alg" id="lAlg"></label>
+  <input class="inp" id="alg">
+  <div class="seg algSeg" id="algSeg"></div>
+  <label class="l" for="health" id="lHealth"></label>
+  <input class="inp" id="health">
+  <div class="seg algSeg" id="healthSeg"></div>
+  <div class="row"><button class="big" id="closeSet"></button></div>
+</dialog>
+
+<!-- SOS -->
+<dialog id="sosD" class="sosd">
+  <h2 id="sosH" style="margin:0"></h2>
+  <div class="sosmsg" id="sosMsg"></div>
+  <div class="small" style="text-align:left" id="sosTo"></div>
+  <a class="sosbtn red" id="sSms"></a>
+  <a class="sosbtn" id="sWa" target="_blank" rel="noopener"></a>
+  <a class="sosbtn" id="sCall"></a>
+  <button class="btn" style="width:100%;margin-top:10px" id="sCancel"></button>
+</dialog>
+
+<script>
+{
+const MODES=[{k:'describe_scene',e:'describe-scene',i:'👁',live:1},{k:'product',e:'product',i:'🛒'},{k:'medicine',e:'medicine',i:'💊'},{k:'walk',e:'walk',i:'🚶',live:1},{k:'find_object',e:'find-object',i:'🔍',live:1},{k:'read_text',e:'read-text',i:'📖'},{k:'translate',e:'translate',i:'🔤'}];
+const modeBy=k=>MODES.find(x=>x.k===(k==='bus'?'walk':k));
+const T={
+kk:{wk:{"vq": "Қандай көлік күтесіз? (міндетті емес)", "vqp": "мысалы: 37 автобус немесе ақ Toyota 123 ABC 02", "vSay": "🎙 Дауыспен айту", "vClear": "✖ Тазалау", "vAsk": "Қандай автобусты немесе көлікті күтесіз? Сигналдан кейін айтыңыз.", "vSet": "Күтемін: ", "vCleared": "Көлік тазаланды", "vMatch": "✅ Сіз күткен көлік келді!", "vehicles": "Алдыңыздағы көлік", "side": {"left": "сол жақта", "center": "алдыңызда", "right": "оң жақта"}, "route": "маршрут", "to": "бағыты", "plate": "нөмірі", "stopped": "тоқтап тұр", "moving": "жүріп келеді", "hQ": "Созылмалы ауруыңыз бар ма? (таңдаңыз)", "listen": "🔊 Нұсқаларды тыңдау", "symIntro": "Не ауыратынын таңдаңыз:", "hIntro": "Созылмалы ауруыңызды таңдаңыз:", "notHeard": "Түсінбедім. Қайта айтыңыз немесе жазыңыз."},md:{"pl": {"active": "Әсер етуші зат", "purpose": "Не үшін (қаптама бойынша)", "sym": "Сіздің шағымыңыз", "conf": "Сіздің денсаулығыңыз", "expiry": "Жарамдылық мерзімі", "dosage": "Қаптамадағы қабылдау тәртібі", "rx": "Рецепт", "alg": "Аллергия"}, "symQ": "Қазір не ауырады? (таңдаңыз)", "yes": "қаптамада осы үшін деп жазылған ✓", "no": "бұл дәрі басқа нәрсеге арналған", "unk": "қаптамада бұл туралы жазылмаған", "symNotSet": "таңдалмаған — жоғарыдан не ауыратынын белгілеңіз", "confFound": "ҚАЙШЫ КЕЛУІ МҮМКІН: ", "confNone": "қаптамадан қайшылық табылмады ✓ ", "confNotSet": "көрсетілмеген — баптауларда қосыңыз", "rxYes": "рецептпен ғана беріледі", "rxNo": "рецептсіз", "none": "көрінбейді", "expOk": "мерзімі өтпеген", "expBad": "МЕРЗІМІ ӨТКЕН! Қабылдамаңыз", "algFound": "ТАБЫЛДЫ: ", "disc": "⚕️ Бұл дәрігердің кеңесі емес — тек қаптамада жазылғанды айтамын. Қабылдамас бұрын фармацевтпен немесе дәрігермен кеңесіңіз.", "health": "Денсаулық жағдайы (созылмалы аурулар)", "healthP": "мысалы: қант диабеті, жүктілік", "hPresets": ["қант диабеті", "жоғары қан қысымы", "асқазан жарасы", "жүктілік", "демікпе", "бүйрек ауруы", "бауыр ауруы", "жүрек ауруы"], "syms": ["бас ауруы", "тіс ауруы", "іш / асқазан", "тамақ ауруы", "қызу", "жөтел", "тұмау", "аллергия", "арқа / буын"], "unknownM": "Белгісіз дәрі", "healthNote": "⚕️ Денсаулық: ", "healthNoteNone": "➕ Денсаулық жағдайын көрсету (диабет, жүктілік…)", "on": "таңдалды", "off": "алынды"},pr:{"pl": {"price": "Бағасы", "expiry": "Жарамдылық мерзімі", "size": "Көлемі / салмағы", "ingredients": "Құрамы", "alg": "Аллергендер"}, "none": "көрінбейді", "expOk": "мерзімі өтпеген", "expBad": "МЕРЗІМІ ӨТКЕН!", "aFound": "ТАБЫЛДЫ: ", "aNone": "табылмады ✓ ", "aUnk": "құрамы оқылмады — қаптаманың артын көрсетіңіз", "aNotSet": "көрсетілмеген — баптауларда қосыңыз", "unknownP": "Белгісіз өнім", "algNote": "⚠️ Аллергендер: ", "algNoteNone": "➕ Аллергендерді таңдау (сүт, жаңғақ…)", "presets": ["сүт", "жаңғақ", "глютен", "жұмыртқа", "балық", "соя", "қант", "бал", "пенициллин", "аспирин"], "added": "қосылды", "removed": "алынып тасталды"},lq:"🔊 Сұрақ нұсқаларын тыңдау",choose:"Сұрақты таңдаңыз:",asked:"Сіз сұрадыңыз:",qs:{"read_text": ["Қайта, баяу оқып бер", "Ең маңыздысын айт", "Бағасы қанша?", "Телефон нөмірі бар ма?", "Күні мен уақыты қандай?", "Тағы не жазылған?"], "describe_scene": ["Алдымда не бар?", "Адамдар бар ма?", "Есік қайда?", "Түсі қандай?", "Жарық па, қараңғы ма?", "Толығырақ айтып бер"], "walk": ["Жол бос па?", "Алдымда қандай көлік тұр?", "Автобус нөмірі қандай, қайда барады?", "Көліктің нөмірі мен түсі қандай?", "Бағдаршам қандай түсте?", "Баспалдақ бар ма?"], "find_object": ["Ол қай жақта?", "Қаншалықты алыс?", "Қолымды қалай созайын?", "Басқа не көрініп тұр?"], "bus": ["Автобус нөмірі қандай?", "Қай бағытқа барады?", "Есігі ашық па?", "Аялдама атауы қандай?"], "product": ["Бағасы қанша?", "Жарамдылық мерзімі қашан?", "Құрамында не бар?", "Маған зиян емес пе?", "Қалай пайдаланамын?", "Маркасы қандай?"], "medicine": ["Бұл дәрі не үшін?", "Мерзімі өтпеген бе?", "Қаптамада қалай қабылдау жазылған?", "Кімдерге болмайды?", "Рецептпен бе?", "Маған қайшы келмей ме?"], "translate": ["Қайта аударып бер", "Қысқаша мағынасы не?", "Бұл қай тілде?", "Тағы не жазылған?"]},tag:'Камераны бағыттаңыз — бірден айтып беремін',m:{read_text:'Мәтінді оқу',describe_scene:'Айналаны сипаттау',walk:'Жолда / Көлік',find_object:'Затты табу',bus:'Автобус',product:'Өнім көмекшісі',medicine:'Дәрі көмекшісі',translate:'Аудару'},shoot:'📷 Түсіру',busy:'Қарап жатырмын…',live:'🔁 Үздіксіз',liveOn:'⏹ Тоқтату',again:'🔊 Қайта тыңдау',start:'Режимді таңдап, «Түсіру» батырмасын басыңыз немесе камераны екі рет түртіңіз.',tq:'Нені іздейміз?',tqp:'мысалы: кілт, телефон',aq:'Осы сурет туралы сұрақ',chips:['Бағасы қанша?','Түсі қандай?','Тағы не жазылған?','Қалай пайдаланамын?'],conf:'Сенімділік',hist:'Соңғы нәтижелер',noTarget:'Алдымен не іздейтініңізді жазыңыз.',errNet:'Серверге қосылу мүмкін болмады.',hold:'🎙 Сұрақ қою — басып, сөйлеңіз',listening:'Тыңдап тұрмын… сөйлеп болған соң тоқтаймын',hf:'🤚 Қолсыз сөйлесу',hfOn:'🤚 Қолсыз сөйлесу: ҚОСУЛЫ (тоқтату үшін басыңыз)',micDenied:'Микрофонға рұқсат керек.',notUnderstood:'Түсінбедім, қайталаңызшы.',dbl:'Екі рет түртсеңіз — сурет түседі',cmdHelp:'Кез келген сұрақты өз сөзіңізбен айтыңыз: «Бұл не?», «Бағасы қанша?», «Алдымда кедергі бар ма?», «Кілтімді тап», «Мерзімі өтпеген бе?», «Қарпін үлкейт», «SOS»',camErr:'Камера ашылмады. «Түсіру» батырмасын басыңыз — телефон камерасы ашылады.',sosT:'🆘 Көмек шақыру',sms:'💬 SMS жіберу',wa:'🟢 WhatsApp',call:'📞 Қоңырау шалу',cancel:'Болдырмау',sosPrep:'Орныңызды анықтап жатырмын…',noContact:'Алдымен баптауларда туысқанның нөмірін жазыңыз.',help:'Маған көмек керек!',here:'Мен осы жердемін:',saw:'Соңғы көргенім:',set:'⚙️ Баптаулар',lang:'Тіл',size:'Қаріп өлшемі',font:'Шрифт',fSys:'Жүйелік',contrast:'Жоғары контраст (қара-сары)',on:'Қосулы',off:'Өшірулі',rate:'Сөйлеу жылдамдығы',voice:'Дауыс',vAI:'Табиғи AI дауысы',vPhone:'Телефон дауысы',contact:'SOS нөмірі (туысқан)',alg:'Аллергия / тыйым салынған өнімдер',algP:'жаңғақ, сүт, қант',close:'Жабу',preview:'Мысал: Сүт, 1 литр, 649 теңге.',tapStart:'Бастау үшін экранды түртіңіз'},
+ru:{wk:{"vq": "Какой транспорт вы ждёте? (необязательно)", "vqp": "например: автобус 37 или белая Toyota 123 ABC 02", "vSay": "🎙 Сказать голосом", "vClear": "✖ Очистить", "vAsk": "Какой автобус или машину вы ждёте? Скажите после сигнала.", "vSet": "Жду: ", "vCleared": "Транспорт очищен", "vMatch": "✅ Ваш транспорт приехал!", "vehicles": "Транспорт перед вами", "side": {"left": "слева", "center": "перед вами", "right": "справа"}, "route": "маршрут", "to": "направление", "plate": "номер", "stopped": "стоит", "moving": "едет", "hQ": "Есть хронические болезни? (выберите)", "listen": "🔊 Прослушать варианты", "symIntro": "Выберите, что болит:", "hIntro": "Выберите хронические болезни:", "notHeard": "Не понял. Скажите ещё раз или напишите."},md:{"pl": {"active": "Действующее вещество", "purpose": "Для чего (по упаковке)", "sym": "Ваша жалоба", "conf": "Ваше здоровье", "expiry": "Срок годности", "dosage": "Приём по упаковке", "rx": "Рецепт", "alg": "Аллергия"}, "symQ": "Что сейчас болит? (выберите)", "yes": "на упаковке указано для этого ✓", "no": "это лекарство для другого", "unk": "на упаковке об этом не написано", "symNotSet": "не выбрано — отметьте выше, что болит", "confFound": "МОЖЕТ НЕ ПОДХОДИТЬ: ", "confNone": "противопоказаний на упаковке не найдено ✓ ", "confNotSet": "не указано — добавьте в настройках", "rxYes": "только по рецепту", "rxNo": "без рецепта", "none": "не видно", "expOk": "не просрочено", "expBad": "ПРОСРОЧЕНО! Не принимайте", "algFound": "НАЙДЕНО: ", "disc": "⚕️ Это не совет врача — я говорю только то, что написано на упаковке. Перед приёмом посоветуйтесь с фармацевтом или врачом.", "health": "Состояние здоровья (хронические болезни)", "healthP": "например: диабет, беременность", "hPresets": ["диабет", "высокое давление", "язва желудка", "беременность", "астма", "болезнь почек", "болезнь печени", "болезнь сердца"], "syms": ["голова", "зубы", "живот / желудок", "горло", "температура", "кашель", "насморк", "аллергия", "спина / суставы"], "unknownM": "Неизвестное лекарство", "healthNote": "⚕️ Здоровье: ", "healthNoteNone": "➕ Указать состояние здоровья (диабет, беременность…)", "on": "выбрано", "off": "убрано"},pr:{"pl": {"price": "Цена", "expiry": "Срок годности", "size": "Объём / вес", "ingredients": "Состав", "alg": "Аллергены"}, "none": "не видно", "expOk": "не просрочен", "expBad": "ПРОСРОЧЕН!", "aFound": "НАЙДЕНО: ", "aNone": "не найдено ✓ ", "aUnk": "состав не прочитан — покажите заднюю сторону", "aNotSet": "не указаны — добавьте в настройках", "unknownP": "Неизвестный товар", "algNote": "⚠️ Аллергены: ", "algNoteNone": "➕ Выбрать аллергены (молоко, орехи…)", "presets": ["молоко", "орехи", "глютен", "яйца", "рыба", "соя", "сахар", "мёд", "пенициллин", "аспирин"], "added": "добавлено", "removed": "убрано"},lq:"🔊 Прослушать варианты вопросов",choose:"Выберите вопрос:",asked:"Вы спросили:",qs:{"read_text": ["Прочитай ещё раз медленно", "Скажи самое важное", "Сколько стоит?", "Есть номер телефона?", "Какая дата и время?", "Что ещё написано?"], "describe_scene": ["Что передо мной?", "Есть люди?", "Где дверь?", "Какого цвета?", "Светло или темно?", "Расскажи подробнее"], "walk": ["Путь свободен?", "Какой транспорт передо мной?", "Какой номер автобуса и куда он едет?", "Какой номер и цвет машины?", "Какой цвет светофора?", "Есть ступеньки?"], "find_object": ["В какой стороне?", "Как далеко?", "Куда протянуть руку?", "Что ещё видно?"], "bus": ["Какой номер автобуса?", "Куда он едет?", "Двери открыты?", "Как называется остановка?"], "product": ["Сколько стоит?", "Какой срок годности?", "Какой состав?", "Мне это не вредно?", "Как пользоваться?", "Какая марка?"], "medicine": ["Для чего это лекарство?", "Не просрочено?", "Как принимать по упаковке?", "Кому нельзя?", "Нужен рецепт?", "Мне не противопоказано?"], "translate": ["Переведи ещё раз", "Какой смысл кратко?", "На каком это языке?", "Что ещё написано?"]},tag:'Наведите камеру — сразу скажу вслух',m:{read_text:'Читать текст',describe_scene:'Описать вокруг',walk:'В пути / Транспорт',find_object:'Найти предмет',bus:'Автобус',product:'Помощник по товарам',medicine:'Лекарства',translate:'Перевести'},shoot:'📷 Снять',busy:'Смотрю…',live:'🔁 Непрерывно',liveOn:'⏹ Стоп',again:'🔊 Повторить',start:'Выберите режим и нажмите «Снять» или дважды коснитесь камеры.',tq:'Что ищем?',tqp:'например: ключи, телефон',aq:'Вопрос об этом снимке',chips:['Сколько стоит?','Какого цвета?','Что ещё написано?','Как пользоваться?'],conf:'Уверенность',hist:'Последние результаты',noTarget:'Сначала напишите, что искать.',errNet:'Не удалось подключиться к серверу.',hold:'🎙 Задать вопрос — нажмите и говорите',listening:'Слушаю… закончите говорить — я пойму',hf:'🤚 Разговор без рук',hfOn:'🤚 Без рук: ВКЛ (нажмите, чтобы выключить)',micDenied:'Нужен доступ к микрофону.',notUnderstood:'Не понял, повторите, пожалуйста.',dbl:'Двойное касание — снимок',cmdHelp:'Спросите своими словами: «Что это?», «Сколько стоит?», «Впереди есть препятствие?», «Найди ключи», «Не просрочено?», «Крупнее шрифт», «SOS»',camErr:'Камера не открылась. Нажмите «Снять» — откроется камера телефона.',sosT:'🆘 Вызвать помощь',sms:'💬 Отправить SMS',wa:'🟢 WhatsApp',call:'📞 Позвонить',cancel:'Отмена',sosPrep:'Определяю местоположение…',noContact:'Сначала укажите номер родственника в настройках.',help:'Мне нужна помощь!',here:'Я здесь:',saw:'Последнее, что я видел:',set:'⚙️ Настройки',lang:'Язык',size:'Размер шрифта',font:'Шрифт',fSys:'Системный',contrast:'Высокий контраст',on:'Вкл',off:'Выкл',rate:'Скорость речи',voice:'Голос',vAI:'AI-голос',vPhone:'Голос телефона',contact:'SOS-номер (родственник)',alg:'Аллергии / запрещённые продукты',algP:'орехи, молоко, сахар',close:'Закрыть',preview:'Пример: Молоко, 1 литр, 649 тенге.',tapStart:'Коснитесь экрана, чтобы начать'},
+en:{wk:{"vq": "Which vehicle are you waiting for? (optional)", "vqp": "e.g. bus 37 or white Toyota 123 ABC 02", "vSay": "🎙 Say it", "vClear": "✖ Clear", "vAsk": "Which bus or car are you waiting for? Speak after the beep.", "vSet": "Waiting for: ", "vCleared": "Vehicle cleared", "vMatch": "✅ Your vehicle is here!", "vehicles": "Vehicles in front of you", "side": {"left": "on the left", "center": "in front of you", "right": "on the right"}, "route": "route", "to": "to", "plate": "plate", "stopped": "stopped", "moving": "moving", "hQ": "Any chronic conditions? (choose)", "listen": "🔊 Listen to the options", "symIntro": "Choose what hurts:", "hIntro": "Choose your chronic conditions:", "notHeard": "I did not get that. Say it again or type it."},md:{"pl": {"active": "Active substance", "purpose": "What it is for (per package)", "sym": "Your complaint", "conf": "Your health", "expiry": "Expiry date", "dosage": "Dosage on the package", "rx": "Prescription", "alg": "Allergy"}, "symQ": "What hurts right now? (choose)", "yes": "the package says it is for this ✓", "no": "this medicine is for something else", "unk": "the package does not mention it", "symNotSet": "not chosen — mark above what hurts", "confFound": "MAY NOT SUIT YOU: ", "confNone": "no conflict found on the package ✓ ", "confNotSet": "not set — add in settings", "rxYes": "prescription only", "rxNo": "over the counter", "none": "not visible", "expOk": "not expired", "expBad": "EXPIRED! Do not take it", "algFound": "FOUND: ", "disc": "⚕️ This is not medical advice — I only report what is printed on the package. Check with a pharmacist or doctor before taking it.", "health": "Health conditions (chronic)", "healthP": "e.g. diabetes, pregnancy", "hPresets": ["diabetes", "high blood pressure", "stomach ulcer", "pregnancy", "asthma", "kidney disease", "liver disease", "heart disease"], "syms": ["headache", "toothache", "stomach", "sore throat", "fever", "cough", "runny nose", "allergy", "back / joints"], "unknownM": "Unknown medicine", "healthNote": "⚕️ Health: ", "healthNoteNone": "➕ Add health conditions (diabetes, pregnancy…)", "on": "selected", "off": "removed"},pr:{"pl": {"price": "Price", "expiry": "Expiry date", "size": "Size / weight", "ingredients": "Ingredients", "alg": "Allergens"}, "none": "not visible", "expOk": "not expired", "expBad": "EXPIRED!", "aFound": "FOUND: ", "aNone": "not found ✓ ", "aUnk": "ingredients not readable — show the back side", "aNotSet": "not set — add them in settings", "unknownP": "Unknown product", "algNote": "⚠️ Allergens: ", "algNoteNone": "➕ Choose allergens (milk, nuts…)", "presets": ["milk", "nuts", "gluten", "eggs", "fish", "soy", "sugar", "honey", "penicillin", "aspirin"], "added": "added", "removed": "removed"},lq:"🔊 Listen to question options",choose:"Choose a question:",asked:"You asked:",qs:{"read_text": ["Read it again slowly", "Tell me the key point", "How much is it?", "Is there a phone number?", "What date and time?", "What else is written?"], "describe_scene": ["What is in front of me?", "Are there people?", "Where is the door?", "What colour is it?", "Is it bright or dark?", "Tell me more"], "walk": ["Is the path clear?", "What vehicle is in front of me?", "What bus number and where is it going?", "What is the car plate and colour?", "What colour is the traffic light?", "Are there stairs?"], "find_object": ["Which side is it on?", "How far is it?", "Where should I reach?", "What else can you see?"], "bus": ["What is the bus number?", "Where is it going?", "Are the doors open?", "What is the stop called?"], "product": ["How much is it?", "When does it expire?", "What are the ingredients?", "Is it safe for me?", "How do I use it?", "What brand is it?"], "medicine": ["What is this medicine for?", "Is it expired?", "How to take it per the package?", "Who should not take it?", "Is it prescription only?", "Is it unsafe for me?"], "translate": ["Translate it again", "What does it mean briefly?", "What language is it?", "What else is written?"]},tag:'Point the camera — I will tell you right away',m:{read_text:'Read text',describe_scene:'Describe scene',walk:'Walk / Transport',find_object:'Find object',bus:'Bus',product:'Product assistant',medicine:'Medicine helper',translate:'Translate'},shoot:'📷 Take photo',busy:'Looking…',live:'🔁 Live',liveOn:'⏹ Stop',again:'🔊 Repeat',start:'Choose a mode and press "Take photo" or double-tap the camera.',tq:'What are we looking for?',tqp:'e.g. keys, phone',aq:'Ask about this photo',chips:['How much is it?','What colour?','What else is written?','How do I use it?'],conf:'Confidence',hist:'Recent results',noTarget:'First type what to look for.',errNet:'Could not reach the server.',hold:'🎙 Ask — tap and speak',listening:'Listening… I will stop when you finish',hf:'🤚 Hands-free talk',hfOn:'🤚 Hands-free: ON (tap to stop)',micDenied:'Microphone access is needed.',notUnderstood:'Sorry, I did not get that.',dbl:'Double-tap for a photo',cmdHelp:'Ask in your own words: "What is this?", "How much is it?", "Is the path clear?", "Find my keys", "Is it expired?", "Bigger text", "SOS"',camErr:'Camera did not open. Press "Take photo" to use the phone camera.',sosT:'🆘 Call for help',sms:'💬 Send SMS',wa:'🟢 WhatsApp',call:'📞 Call',cancel:'Cancel',sosPrep:'Getting your location…',noContact:"First add a relative's number in settings.",help:'I need help!',here:'I am here:',saw:'What I last saw:',set:'⚙️ Settings',lang:'Language',size:'Text size',font:'Font',fSys:'System',contrast:'High contrast',on:'On',off:'Off',rate:'Speech speed',voice:'Voice',vAI:'AI voice',vPhone:'Phone voice',contact:'SOS number (relative)',alg:'Allergies / foods to avoid',algP:'nuts, milk, sugar',close:'Close',preview:'Sample: Milk, 1 litre, 649 tenge.',tapStart:'Tap the screen to start'},
+tr:{wk:{"vq": "Hangi aracı bekliyorsunuz? (isteğe bağlı)", "vqp": "örneğin: 37 numaralı otobüs veya beyaz Toyota 123 ABC 02", "vSay": "🎙 Sesle söyle", "vClear": "✖ Temizle", "vAsk": "Hangi otobüsü ya da arabayı bekliyorsunuz? Sinyalden sonra söyleyin.", "vSet": "Bekliyorum: ", "vCleared": "Araç temizlendi", "vMatch": "✅ Beklediğiniz araç geldi!", "vehicles": "Önünüzdeki araçlar", "side": {"left": "solda", "center": "önünüzde", "right": "sağda"}, "route": "hat", "to": "yönü", "plate": "plaka", "stopped": "duruyor", "moving": "hareket ediyor", "hQ": "Kronik bir hastalığınız var mı? (seçin)", "listen": "🔊 Seçenekleri dinle", "symIntro": "Neresinin ağrıdığını seçin:", "hIntro": "Kronik hastalıklarınızı seçin:", "notHeard": "Anlayamadım. Tekrar söyleyin ya da yazın."},"md": {"pl": {"active": "Etken madde", "purpose": "Ne için (kutuya göre)", "sym": "Şikayetiniz", "conf": "Sağlık durumunuz", "expiry": "Son kullanma tarihi", "dosage": "Kutudaki kullanım şekli", "rx": "Reçete", "alg": "Alerji"}, "symQ": "Şu an neresi ağrıyor? (seçin)", "yes": "kutuda bunun için olduğu yazıyor ✓", "no": "bu ilaç başka bir şey için", "unk": "kutuda bundan söz edilmiyor", "symNotSet": "seçilmedi — yukarıdan neresinin ağrıdığını işaretleyin", "confFound": "SİZE UYGUN OLMAYABİLİR: ", "confNone": "kutuda çelişki bulunmadı ✓ ", "confNotSet": "belirtilmedi — ayarlardan ekleyin", "rxYes": "yalnızca reçeteyle", "rxNo": "reçetesiz", "none": "görünmüyor", "expOk": "tarihi geçmemiş", "expBad": "TARİHİ GEÇMİŞ! Kullanmayın", "algFound": "BULUNDU: ", "disc": "⚕️ Bu bir doktor tavsiyesi değildir — yalnızca kutuda yazanı söylüyorum. Kullanmadan önce eczacıya veya doktora danışın.", "health": "Sağlık durumu (kronik hastalıklar)", "healthP": "örneğin: diyabet, hamilelik", "hPresets": ["diyabet", "yüksek tansiyon", "mide ülseri", "hamilelik", "astım", "böbrek hastalığı", "karaciğer hastalığı", "kalp hastalığı"], "syms": ["baş ağrısı", "diş ağrısı", "karın / mide", "boğaz ağrısı", "ateş", "öksürük", "burun akıntısı", "alerji", "sırt / eklem"], "unknownM": "Bilinmeyen ilaç", "healthNote": "⚕️ Sağlık: ", "healthNoteNone": "➕ Sağlık durumunu ekle (diyabet, hamilelik…)", "on": "seçildi", "off": "kaldırıldı"}, "pr": {"pl": {"price": "Fiyatı", "expiry": "Son kullanma tarihi", "size": "Hacim / ağırlık", "ingredients": "İçindekiler", "alg": "Alerjenler"}, "none": "görünmüyor", "expOk": "tarihi geçmemiş", "expBad": "TARİHİ GEÇMİŞ!", "aFound": "BULUNDU: ", "aNone": "bulunmadı ✓ ", "aUnk": "içindekiler okunamadı — paketin arkasını gösterin", "aNotSet": "belirtilmedi — ayarlardan ekleyin", "unknownP": "Bilinmeyen ürün", "algNote": "⚠️ Alerjenler: ", "algNoteNone": "➕ Alerjen seç (süt, fındık…)", "presets": ["süt", "kuruyemiş", "gluten", "yumurta", "balık", "soya", "şeker", "bal", "penisilin", "aspirin"], "added": "eklendi", "removed": "kaldırıldı"}, "lq": "🔊 Soru seçeneklerini dinle", "choose": "Bir soru seçin:", "asked": "Sorduğunuz:", "qs": {"read_text": ["Yavaşça tekrar oku", "En önemlisini söyle", "Fiyatı ne kadar?", "Telefon numarası var mı?", "Tarih ve saat ne?", "Başka ne yazıyor?"], "describe_scene": ["Önümde ne var?", "İnsan var mı?", "Kapı nerede?", "Rengi ne?", "Aydınlık mı, karanlık mı?", "Daha ayrıntılı anlat"], "walk": ["Yol boş mu?", "Önümde hangi araç var?", "Otobüsün numarası ne, nereye gidiyor?", "Arabanın plakası ve rengi ne?", "Trafik ışığı ne renk?", "Merdiven var mı?"], "find_object": ["Hangi tarafta?", "Ne kadar uzakta?", "Elimi nereye uzatayım?", "Başka ne görünüyor?"], "bus": ["Otobüsün numarası ne?", "Nereye gidiyor?", "Kapıları açık mı?", "Durağın adı ne?"], "product": ["Fiyatı ne kadar?", "Son kullanma tarihi ne zaman?", "İçinde ne var?", "Bana zararı var mı?", "Nasıl kullanılır?", "Markası ne?"], "medicine": ["Bu ilaç ne için?", "Tarihi geçmiş mi?", "Kutuda nasıl kullanılacağı yazıyor?", "Kimler kullanmamalı?", "Reçeteli mi?", "Benim için sakıncalı mı?"], "translate": ["Tekrar çevir", "Kısaca anlamı ne?", "Bu hangi dilde?", "Başka ne yazıyor?"]}, "tag": "Kamerayı yöneltin — hemen sesli söyleyeyim", "m": {"read_text": "Metin okuma", "describe_scene": "Çevreyi anlat", "walk": "Yolda / Araç", "find_object": "Eşya bul", "bus": "Otobüs", "product": "Ürün asistanı", "medicine": "İlaç asistanı", "translate": "Çeviri"}, "shoot": "📷 Çek", "busy": "Bakıyorum…", "live": "🔁 Sürekli", "liveOn": "⏹ Durdur", "again": "🔊 Tekrar dinle", "start": "Bir mod seçin ve «Çek» düğmesine basın ya da kameraya iki kez dokunun.", "tq": "Ne arıyoruz?", "tqp": "örneğin: anahtar, telefon", "aq": "Bu fotoğraf hakkında soru", "chips": ["Fiyatı ne kadar?", "Rengi ne?", "Başka ne yazıyor?", "Nasıl kullanılır?"], "conf": "Güven", "hist": "Son sonuçlar", "noTarget": "Önce ne arayacağınızı yazın.", "errNet": "Sunucuya bağlanılamadı.", "hold": "🎙 Soru sor — basın ve konuşun", "listening": "Dinliyorum… konuşmanız bitince duracağım", "hf": "🤚 Eller serbest konuşma", "hfOn": "🤚 Eller serbest: AÇIK (kapatmak için basın)", "micDenied": "Mikrofon izni gerekli.", "notUnderstood": "Anlayamadım, tekrar eder misiniz?", "dbl": "İki kez dokunun — fotoğraf çekilir", "cmdHelp": "Kendi sözlerinizle sorun: «Bu ne?», «Fiyatı ne kadar?», «Önümde engel var mı?», «Anahtarımı bul», «Tarihi geçmiş mi?», «Yazıyı büyüt», «SOS»", "camErr": "Kamera açılmadı. «Çek» düğmesine basın — telefonun kamerası açılacak.", "sosT": "🆘 Yardım çağır", "sms": "💬 SMS gönder", "wa": "🟢 WhatsApp", "call": "📞 Ara", "cancel": "İptal", "sosPrep": "Konumunuz belirleniyor…", "noContact": "Önce ayarlardan bir yakınınızın numarasını ekleyin.", "help": "Yardıma ihtiyacım var!", "here": "Buradayım:", "saw": "En son gördüğüm:", "set": "⚙️ Ayarlar", "lang": "Dil", "size": "Yazı boyutu", "font": "Yazı tipi", "fSys": "Sistem", "contrast": "Yüksek kontrast (siyah-sarı)", "on": "Açık", "off": "Kapalı", "rate": "Konuşma hızı", "voice": "Ses", "vAI": "Doğal AI sesi", "vPhone": "Telefon sesi", "contact": "SOS numarası (yakınınız)", "alg": "Alerjiler / kaçınılacak ürünler", "algP": "fındık, süt, şeker", "close": "Kapat", "preview": "Örnek: Süt, 1 litre, 649 tenge.", "tapStart": "Başlamak için ekrana dokunun"}};
+
+const $=id=>document.getElementById(id);
+let S={lang:'kk',scale:1,font:'system',contrast:0,rate:1,ai:1,contact:'',alg:'',health:'',sym:'',vehicle:''};
+// Баптаулар 'kozqaras' кілтінде сақталады. Ескі нұсқадан тек тіл, қаріп, шрифт, нөмір, аллергендер алынады,
+// ал ескі қара-сары контраст алынбайды — жаңа дизайн көк-ақ болып ашылады.
+try{const old=JSON.parse(localStorage.getItem('seeforme')||'{}');delete old.contrast;Object.assign(S,old,JSON.parse(localStorage.getItem('kozqaras')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('kozqaras',JSON.stringify(S))}catch(e){}};
+let mode=MODES[0],busy=false,live=false,res=null,lastBlob=null,hist=[],stream=null,actx=null;
+const audio=new Audio();audio.setAttribute('playsinline','');
+
+// ---------- Тема, қаріп, шрифт ----------
+function applyLook(){
+  const r=document.documentElement;
+  r.classList.toggle('contrast',!!+S.contrast);
+  r.style.setProperty('--scale',S.scale);
+  r.style.setProperty('--font',S.font==='system'?'system-ui,-apple-system,"Segoe UI",sans-serif':`"${S.font}",system-ui,sans-serif`);
+  r.lang=S.lang;
+}
+function render(){
+  const t=T[S.lang];applyLook();
+  $('tag').textContent=t.tag;
+  $('modes').innerHTML=MODES.map(m=>`<button class="mode" data-k="${m.k}" aria-pressed="${m.k===mode.k}"><b>${m.i}</b>${t.m[m.k]}</button>`).join('');
+  $('findBox').hidden=mode.k!=='find_object';$('tq').textContent=t.tq;$('target').placeholder=t.tqp;
+  $('shoot').textContent=busy?t.busy:t.shoot;$('liveBtn').hidden=!mode.live;$('liveBtn').textContent=live?t.liveOn:t.live;$('liveBtn').classList.toggle('on',live);
+  $('mic').textContent=$('mic').classList.contains('on')?t.listening:t.hold;$('hfBtn').textContent=handsFree?t.hfOn:t.hf;$('hfBtn').classList.toggle('on',handsFree);$('cmdHelp').textContent=t.cmdHelp;
+  $('again').textContent=t.again;$('aq').textContent=t.aq;$('busyT').textContent=t.busy;$('recov').textContent='🎙 '+t.listening;
+  $('hint').textContent=t.dbl;$('cam').setAttribute('aria-label',t.dbl);$('histT').textContent=t.hist;
+  $('listenQs').textContent=t.lq;renderAlg();renderHealth();renderWalk();$('chips').innerHTML='';curQs().forEach((c,i)=>{const b=document.createElement('button');b.type='button';const n=document.createElement('i');n.textContent=i+1;b.append(n,c);b.setAttribute('aria-label',c);b.onclick=()=>pickQ(c,b);$('chips').append(b)})
+  if(!res)$('say').textContent=t.start;
+  // баптаулар
+  $('setH').textContent=t.set;$('lLang').textContent=t.lang;$('lSize').textContent=`${t.size}: ${Math.round(S.scale*100)}%`;$('lFont').textContent=t.font;$('fSys').textContent=t.fSys;
+  $('preview').textContent=t.preview;$('lContrast').textContent=t.contrast;$('cOn').textContent=t.on;$('cOff').textContent=t.off;$('lRate').textContent=t.rate;
+  $('lVoice').textContent=t.voice;$('vAI').textContent=t.vAI;$('vPhone').textContent=t.vPhone;$('lContact').textContent=t.contact;$('lAlg').textContent=t.alg;$('alg').placeholder=t.algP;$('closeSet').textContent=t.close;
+  mark('segLang',S.lang);mark('segSize',String(S.scale));mark('segFont',S.font);mark('segContrast',String(+S.contrast));mark('segRate',String(S.rate));mark('segVoice',String(+S.ai));
+}
+function mark(id,v){for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.v===v))}
+
+// ---------- Дыбыс: сервер дауысы / телефон дауысы / сигналдар ----------
+function ctx(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}return actx}
+function tone(f,st,d,pan=0,v=.25){const a=ctx();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t0=a.currentTime+st;o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v,t0+.02);g.gain.exponentialRampToValueAtTime(.001,t0+d);let n=o.connect(g);if(a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=pan;n=n.connect(p)}n.connect(a.destination);o.start(t0);o.stop(t0+d+.05)}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function sound(k){
+  if(k==='ok'){tone(660,0,.15);tone(990,.13,.25);return wait(400)}
+  if(k==='warn'){[0,.28,.56].forEach(s=>tone(330,s,.2,0,.3));return wait(800)}
+  if(k==='shot'){tone(1300,0,.06,0,.2);return}
+  if(k==='rec'){tone(880,0,.1,0,.2);return wait(150)}
+}
+async function radar(found,dir){
+  if(!found){tone(220,0,.6,0,.25);return wait(650)}
+  const pan=dir==='left'?-1:dir==='right'?1:0;
+  for(let i=0;i<5;i++)tone(pan?880:1040,i*.25,.12,pan);
+  const a=$('arrow');a.textContent={left:'⬅️',right:'➡️',center:'🎯'}[dir]||'🎯';a.style.left=dir==='left'?'16px':dir==='right'?'auto':'calc(50% - 2rem)';a.style.right=dir==='right'?'16px':'auto';a.style.display='block';
+  return wait(1300);
+}
+let endRes=null;
+function stopVoice(){try{audio.pause()}catch(e){}try{speechSynthesis.cancel()}catch(e){}if(endRes){const r=endRes;endRes=null;r()}}
+function phoneSay(text){return new Promise(res=>{try{stopVoice();const u=new SpeechSynthesisUtterance(text);const loc={kk:'kk-KZ',ru:'ru-RU',en:'en-US',tr:'tr-TR'}[S.lang];u.lang=speechSynthesis.getVoices().some(v=>v.lang.startsWith(S.lang))?loc:(S.lang==='kk'?'ru-RU':loc);u.rate=S.rate;u.onend=u.onerror=()=>{endRes=null;res()};endRes=res;speechSynthesis.speak(u)}catch(e){res()}})}
+function playB64(b64){if(!b64)return null;try{stopVoice();audio.src='data:audio/mpeg;base64,'+b64;return new Promise(res=>{endRes=res;audio.onended=audio.onerror=()=>{endRes=null;res()};audio.play().catch(()=>{endRes=null;res()})})}catch(e){return null}}
+async function say(text){
+  if(!text)return;
+  if(+S.ai){try{const f=new FormData();f.append('text',text);f.append('language',S.lang);f.append('speed',S.rate);const j=await (await fetch('/api/tts',{method:'POST',body:f})).json();const p=playB64(j.audio_base64);if(p)return p}catch(e){}}
+  return phoneSay(text);
+}
+function algList(){return (S.alg||'').split(/[,;]+/).map(x=>x.trim()).filter(Boolean)}
+function renderAlg(){const t=T[S.lang],pr=t.pr,list=algList();
+  $('algNote').hidden=mode.k!=='product'&&mode.k!=='medicine';$('algNote').textContent=list.length?pr.algNote+list.join(', '):pr.algNoteNone;
+  $('algSeg').innerHTML='';for(const a of pr.presets){const b=document.createElement('button');b.type='button';b.textContent=a;const on=list.some(x=>x.toLowerCase()===a);b.setAttribute('aria-pressed',String(on));b.onclick=()=>toggleAlg(a);$('algSeg').append(b)}}
+function toggleAlg(a){const pr=T[S.lang].pr;let list=algList();const on=list.some(x=>x.toLowerCase()===a);list=on?list.filter(x=>x.toLowerCase()!==a):[...list,a];S.alg=list.join(', ');$('alg').value=S.alg;save();renderAlg();buzz(30);sayQuick(a+' '+(on?pr.removed:pr.added))}
+function renderProduct(r){const box=$('pcard'),p=r.product;if(!p){box.hidden=true;box.innerHTML='';return}
+  const pr=T[S.lang].pr,esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const row=(ic,label,val,cls)=>`<div class="prow ${cls||''}" tabindex="0" data-say="${esc(label+': '+val)}"><span class="ic">${ic}</span><div><b>${esc(label)}</b><span>${esc(val)}</span></div></div>`;
+  let exp=p.expiry?p.expiry:pr.none,ec=p.expiry?'':'unk';if(r.expired===true){exp=(p.expiry?p.expiry+' — ':'')+pr.expBad;ec='bad'}else if(r.expired===false&&p.expiry){exp=p.expiry+' — '+pr.expOk;ec='good'}
+  let av,ac;if(p.allergen_status==='found'){av=pr.aFound+(r.allergens||[]).join(', ');ac='bad'}else if(p.allergen_status==='none'){av=pr.aNone+'('+p.watch+')';ac='good'}else if(p.allergen_status==='unknown'){av=pr.aUnk;ac='unk'}else{av=pr.aNotSet;ac='unk'}
+  box.innerHTML=`<h3>${esc(p.name||pr.unknownP)}${p.brand?`<small>${esc(p.brand)}</small>`:''}</h3>`
+    +row('⚠️',pr.pl.alg,av,ac)+row('💰',pr.pl.price,p.price||pr.none,p.price?'':'unk')+row('📅',pr.pl.expiry,exp,ec)
+    +row('⚖️',pr.pl.size,p.size||pr.none,p.size?'':'unk')+row('🧾',pr.pl.ingredients,p.ingredients||pr.none,p.ingredients?'':'unk');
+  box.hidden=false;for(const el of box.querySelectorAll('.prow'))el.onclick=()=>{buzz(20);sayQuick(el.dataset.say)}}
+function splitList(v){return (v||'').split(/[,;]+/).map(x=>x.trim()).filter(Boolean)}
+function renderHealth(){const md=T[S.lang].md,h=splitList(S.health),sy=splitList(S.sym);
+  $('medBox').hidden=mode.k!=='medicine';$('symQ').textContent=md.symQ;$('lHealth').textContent=md.health;$('health').placeholder=md.healthP;
+  const wk=T[S.lang].wk;$('hQ').textContent=wk.hQ;$('symListen').textContent=wk.listen;$('hListen').textContent=wk.listen;
+  $('symChips').innerHTML='';md.syms.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.setAttribute('aria-pressed',String(sy.includes(x)));b.onclick=()=>{let l=splitList(S.sym);const on=l.includes(x);l=on?l.filter(y=>y!==x):[...l,x];S.sym=l.join(', ');save();renderHealth();buzz(30);sayQuick(x+' '+(on?md.off:md.on))};$('symChips').append(b)});
+  for(const id of ['healthSeg','hChips']){$(id).innerHTML='';md.hPresets.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.setAttribute('aria-pressed',String(h.some(y=>y.toLowerCase()===x)));b.onclick=()=>{let l=splitList(S.health);const on=l.some(y=>y.toLowerCase()===x);l=on?l.filter(y=>y.toLowerCase()!==x):[...l,x];S.health=l.join(', ');$('health').value=S.health;save();renderHealth();buzz(30);sayQuick(x+' '+(on?md.off:md.on))};$(id).append(b)})}}
+function renderWalk(){const wk=T[S.lang].wk;$('walkBox').hidden=mode.k!=='walk';$('vq').textContent=wk.vq;$('vehicle').placeholder=wk.vqp;$('vehicle').value=S.vehicle||'';
+  $('vSay').textContent=dictating?T[S.lang].listening:wk.vSay;$('vSay').classList.toggle('on',dictating);$('vClear').textContent=wk.vClear}
+async function listenList(intro,boxId){const id=++lqRun,btns=[...$(boxId).children];stopVoice();await sayQuick(intro);if(id!==lqRun)return;
+  for(let i=0;i<btns.length;i++){btns.forEach((b,j)=>b.classList.toggle('on',j===i));btns[i].scrollIntoView({block:'nearest',behavior:'smooth'});
+    const sel=btns[i].getAttribute('aria-pressed')==='true';await sayQuick((i+1)+'. '+btns[i].textContent+(sel?', '+T[S.lang].md.on:''));if(id!==lqRun)break}
+  btns.forEach(b=>b.classList.remove('on'))}
+function renderVehicles(r){const box=$('vcard'),vs=r.vehicles,wk=T[S.lang].wk;
+  $('matchBanner').style.display=r.match?'block':'none';$('matchBanner').textContent=r.match?wk.vMatch+(S.vehicle?' — '+S.vehicle:''):'';
+  if(!vs||!vs.length){box.hidden=true;box.innerHTML='';return}
+  const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const ic=t=>/bus|автобус|otobüs|троллейбус|trolley|tram|трамвай|маршрут|minibus|dolmuş/i.test(t||'')?'🚌':/taxi|такси|taksi/i.test(t||'')?'🚕':'🚗';
+  let h=`<h3>${esc(wk.vehicles)}</h3>`;
+  for(const v of vs){const title=[v.route?(v.type||'')+' №'+v.route:v.type,v.brand,v.color].filter(Boolean).join(' · ');
+    const det=[v.destination?wk.to+': '+v.destination:'',v.plate?wk.plate+': '+v.plate:'',v.direction?wk.side[v.direction]:'',v.moving===true?wk.moving:v.moving===false?wk.stopped:''].filter(Boolean).join(' · ');
+    h+=`<div class="prow" tabindex="0" data-say="${esc(title+'. '+det)}"><span class="ic">${ic(v.type)}</span><div><b>${esc(det||'—')}</b><span>${esc(title)}</span></div></div>`}
+  box.innerHTML=h;box.hidden=false;for(const el of box.querySelectorAll('.prow'))el.onclick=()=>{buzz(20);sayQuick(el.dataset.say)}}
+function renderMedicine(r){const box=$('mcard'),m=r.medicine;if(!m){box.hidden=true;box.innerHTML='';return}
+  const md=T[S.lang].md,pl=md.pl,esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const row=(ic,label,val,cls)=>`<div class="prow ${cls||''}" tabindex="0" data-say="${esc(label+': '+val)}"><span class="ic">${ic}</span><div><b>${esc(label)}</b><span>${esc(val)}</span></div></div>`;
+  let ev=m.expiry||md.none,ec=m.expiry?'':'unk';if(r.expired===true){ev=(m.expiry?m.expiry+' — ':'')+md.expBad;ec='bad'}else if(r.expired===false&&m.expiry){ev=m.expiry+' — '+md.expOk;ec='good'}
+  let cv,cc;if(!m.health){cv=md.confNotSet;cc='unk'}else if(m.conflicts&&m.conflicts.length){cv=md.confFound+m.conflicts.join(', ');cc='bad'}else{cv=md.confNone+'('+m.health+')';cc='good'}
+  let sv,sc;if(!m.symptom){sv=md.symNotSet;sc='unk'}else{sv=m.symptom+' — '+(m.symptom_match==='yes'?md.yes:m.symptom_match==='no'?md.no:md.unk);sc=m.symptom_match==='yes'?'good':m.symptom_match==='no'?'bad':'unk'}
+  let h=`<h3>${esc(m.name||md.unknownM)}${m.active||m.form?`<small>${esc([m.active,m.form].filter(Boolean).join(' · '))}</small>`:''}</h3>`;
+  if(r.allergens&&r.allergens.length)h+=row('⚠️',pl.alg,md.algFound+r.allergens.join(', '),'bad');
+  h+=row('🩺',pl.conf,cv,cc)+row('🎯',pl.sym,sv,sc)+row('💊',pl.purpose,m.purpose||md.none,m.purpose?'':'unk')+row('📅',pl.expiry,ev,ec)
+    +row('📋',pl.dosage,m.dosage||md.none,m.dosage?'':'unk');
+  if(m.prescription!==null&&m.prescription!==undefined)h+=row('🧾',pl.rx,m.prescription?md.rxYes:md.rxNo,m.prescription?'unk':'');
+  h+=`<p class="disc">${esc(md.disc)}</p>`;
+  box.innerHTML=h;box.hidden=false;for(const el of box.querySelectorAll('.prow'))el.onclick=()=>{buzz(20);sayQuick(el.dataset.say)}}
+const ttsCache={};
+async function ttsB64(text){const k=S.lang+'|'+S.rate+'|'+text;if(ttsCache[k])return ttsCache[k];const f=new FormData();f.append('text',text);f.append('language',S.lang);f.append('speed',S.rate);const j=await (await fetch('/api/tts',{method:'POST',body:f})).json();if(j.audio_base64)ttsCache[k]=j.audio_base64;return j.audio_base64}
+async function sayQuick(text){if(+S.ai){try{const p=playB64(await ttsB64(text));if(p)return p}catch(e){}}return phoneSay(text)}
+function curQs(){const t=T[S.lang];return (t.qs&&t.qs[mode.k])||t.chips}
+function prefetchQs(){if(!+S.ai)return;const t=T[S.lang];[t.lq,t.choose,...curQs()].forEach(x=>ttsB64(x).catch(()=>{}))}
+async function pickQ(q,btn){if(busy)return;lqRun++;for(const b of $('chips').children)b.classList.toggle('on',b===btn);buzz(40);tone(880,0,.08,0,.2);const p=sayQuick(q);await ask(q,p);btn.classList.remove('on')}
+async function listenQs(){const id=++lqRun,t=T[S.lang],qs=curQs(),btns=[...$('chips').children];stopVoice();await sayQuick(t.choose);if(id!==lqRun)return;for(let i=0;i<qs.length;i++){btns.forEach((b,j)=>b.classList.toggle('on',j===i));btns[i]&&btns[i].scrollIntoView({block:'nearest',behavior:'smooth'});await sayQuick((i+1)+'. '+qs[i]);if(id!==lqRun)return}btns.forEach(b=>b.classList.remove('on'))}
+var lqRun=0;
+function sayResult(r){if(+S.ai){const p=playB64(r.audio_base64);if(p)return p}return phoneSay(r.warning&&r.success?r.warning+'. '+r.result:r.result)}
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+// ---------- Камера ----------
+async function startCamera(){
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false});
+    $('video').srcObject=stream;await $('video').play().catch(()=>{});$('camerr').style.display='none';
+  }catch(e){$('camerr').textContent=T[S.lang].camErr;$('camerr').style.display='flex';stream=null}
+}
+function grab(){
+  const v=$('video');if(!stream||!v.videoWidth)return null;
+  const w=Math.min(1024,v.videoWidth),h=Math.round(v.videoHeight*w/v.videoWidth),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(v,0,0,w,h);
+  return new Promise(r=>c.toBlob(r,'image/jpeg',.8));
+}
+function shrink(file){return new Promise(res=>{const img=new Image();img.onload=()=>{const w=Math.min(1024,img.naturalWidth),h=Math.round(img.naturalHeight*w/img.naturalWidth),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);c.toBlob(res,'image/jpeg',.8)};img.onerror=()=>res(file);img.src=URL.createObjectURL(file)})}
+
+// ---------- Талдау ----------
+function setBusy(on){busy=on;$('busy').classList.toggle('on',on);$('shoot').disabled=on;$('shoot').textContent=on?T[S.lang].busy:T[S.lang].shoot}
+async function api(path,f){const r=await fetch('/api/'+path,{method:'POST',body:f});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||r.status);return j}
+function common(f){f.append('language',S.lang);f.append('speed',S.rate);f.append('speak',+S.ai?'true':'false')}
+
+async function capture(isLive=false){lqRun++;
+  if(busy)return;
+  if(mode.k==='find_object'&&!$('target').value.trim()){if(!isLive){showRes({success:false,result:T[S.lang].noTarget});$('target').focus()}return}
+  if(!isLive){ctx();stopVoice();sound('shot');buzz(30)}
+  const blob=await grab();
+  if(!blob){if(!isLive){$('file').value='';$('file').click()}return}
+  analyze(blob,isLive);
+}
+async function analyze(blob,isLive=false){
+  setBusy(true);$('arrow').style.display='none';
+  try{
+    const f=new FormData();f.append('image',blob,'photo.jpg');common(f);f.append('live',isLive?'true':'false');
+    if(mode.k==='find_object')f.append('target',$('target').value.trim());
+    if(mode.k==='walk'&&S.vehicle)f.append('target',S.vehicle);
+    if(mode.k==='translate')f.append('target_language',S.lang);
+    if(mode.k==='product'||mode.k==='read_text'||mode.k==='medicine')f.append('allergens',S.alg||'');
+    if(mode.k==='medicine'){f.append('health',S.health||'');f.append('symptom',S.sym||'')}
+    const r=await api(mode.e,f);lastBlob=blob;setBusy(false);await showRes(r);
+  }catch(e){setBusy(false);live=false;render();await showRes({success:false,result:T[S.lang].errNet+' ('+e.message+')',error:true})}
+}
+async function ask(q,spoken){
+  q=(q||'').trim();if(!q||busy)return;if(!lastBlob)return capture();
+  $('q').value='';setBusy(true);if(!spoken)stopVoice();
+  try{const f=new FormData();f.append('image',lastBlob,'photo.jpg');f.append('question',q);f.append('allergens',S.alg||'');f.append('health',S.health||'');if(mode.k==='medicine')f.append('symptom',S.sym||'');common(f);const r=await api('ask',f);if(spoken)await spoken;setBusy(false);await showRes(r,'❓ '+q)}
+  catch(e){setBusy(false);await showRes({success:false,result:T[S.lang].errNet,error:true})}
+}
+async function showRes(r,label){
+  const t=T[S.lang];res=r;
+  $('say').textContent=r.result;$('alert').style.display=r.warning?'block':'none';$('alert').textContent=r.warning?'⚠️ '+String(r.warning).replace(/^⚠️\s*/,''):'';$('card').classList.toggle('warn',!!r.warning);
+  const c=typeof r.confidence==='number'?r.confidence:null;$('confBox').hidden=c===null;if(c!==null){$('confT').textContent=`${t.conf}: ${c}%`;$('confBar').style.width=c+'%';$('confBar').style.background=c<60?'var(--red)':'var(--green)'}
+  if(!label){renderProduct(r);renderMedicine(r);renderVehicles(r)}$('ask').style.display=lastBlob&&!r.error?'block':'none';if(lastBlob&&!r.error)prefetchQs();
+  if(r.result&&!r.error){hist.unshift({l:label||t.m[mode.k],s:r.result});hist=hist.slice(0,5);$('histBox').hidden=false;$('hist').innerHTML='';for(const h of hist){const li=document.createElement('li'),b=document.createElement('b');b.textContent=h.l;li.append(b,h.s);$('hist').append(li)}}
+  buzz(r.warning||!r.success?[200,100,200]:60);
+  if(r.match){[0,.15,.3].forEach((st,i)=>tone([660,880,1100][i],st,.18));buzz([100,60,100,60,300]);await wait(500)}else if(r.found===true||r.found===false)await radar(r.found,r.direction);else await sound(r.success&&!r.warning?'ok':'warn');
+  return sayResult(r);
+}
+
+// ---------- Үздіксіз режим ----------
+async function toggleLive(){
+  if(live){live=false;render();stopVoice();return}
+  if(!mode.live)return;live=true;render();ctx();
+  while(live){await capture(true);await wait(6000)}
+}
+function setMode(m,silent){mode=m;if(!m.live)live=false;render();buzz(20);if(!silent)say(T[S.lang].m[m.k])}
+
+// ---------- Дауыстық көмекші: кез келген сұрақты өз сөзіңізбен айтыңыз ----------
+// Бір рет басыңыз да, сөйлеңіз: сөйлеп болғанда өзі тоқтайды (үнсіздікті анықтайды).
+// Сөйлеген соң камераның сол сәттегі кадры + дауыс бірге серверге барады, жауап бірден айтылады.
+let rec=null,chunks=[],micStream=null,vadTimer=null,vadSrc=null,heardSpeech=false,manual=false,pressT=0,handsFree=false,conv=[];
+async function getMic(){
+  if(micStream&&micStream.getAudioTracks().some(t=>t.readyState==='live'))return micStream;
+  micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});return micStream;
+}
+function setRecUI(on){$('mic').classList.toggle('on',on);$('recov').classList.toggle('on',on);render()}
+async function startListen(){
+  if(busy||rec)return;ctx();stopVoice();if(live){live=false}
+  try{
+    const s=await getMic();
+    const type=MediaRecorder.isTypeSupported('audio/mp4')?'audio/mp4':MediaRecorder.isTypeSupported('audio/webm')?'audio/webm':'';
+    rec=new MediaRecorder(s,type?{mimeType:type}:undefined);chunks=[];heardSpeech=false;manual=false;
+    const started=Date.now();
+    rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+    rec.onstop=()=>{
+      clearInterval(vadTimer);try{vadSrc&&vadSrc.disconnect()}catch(e){}
+      const blob=new Blob(chunks,{type:(rec&&rec.mimeType)||type||'audio/mp4'});
+      const spoke=heardSpeech||(manual&&Date.now()-started>700);rec=null;setRecUI(false);
+      if(dictating){dictating=false;renderWalk();if(spoke&&blob.size)sendDictation(blob);return}
+      if(spoke&&blob.size)sendAssistant(blob);else if(handsFree)setTimeout(startListen,400);
+    };
+    await sound('rec');rec.start(250);setRecUI(true);buzz(40);
+    // Үнсіздікті анықтау (VAD)
+    const a=ctx(),an=a.createAnalyser();an.fftSize=1024;vadSrc=a.createMediaStreamSource(s);vadSrc.connect(an);
+    const buf=new Float32Array(an.fftSize);let last=Date.now();
+    vadTimer=setInterval(()=>{
+      an.getFloatTimeDomainData(buf);let sum=0;for(let i=0;i<buf.length;i++)sum+=buf[i]*buf[i];
+      if(Math.sqrt(sum/buf.length)>0.02){heardSpeech=true;last=Date.now()}
+      const now=Date.now();
+      if((heardSpeech&&now-last>1300)||(!heardSpeech&&now-started>7000)||now-started>15000)stopListen();
+    },100);
+  }catch(e){rec=null;setRecUI(false);handsFree=false;render();say(T[S.lang].micDenied)}
+}
+function stopListen(isManual){if(isManual)manual=true;clearInterval(vadTimer);if(rec&&rec.state==='recording')rec.stop()}
+var dictating=false;
+async function startDictation(){if(busy||rec)return;if(handsFree){handsFree=false;render()}lqRun++;await sayQuick(T[S.lang].wk.vAsk);dictating=true;renderWalk();await startListen();if(!rec){dictating=false;renderWalk()}}
+async function sendDictation(blob){const wk=T[S.lang].wk;setBusy(true);
+  try{const f=new FormData();f.append('audio',blob,'speech.'+(blob.type.includes('webm')?'webm':'m4a'));f.append('language',S.lang);
+    const r=await api('transcribe',f);setBusy(false);
+    if(r.heard)$('heard').textContent='🎙 «'+r.heard+'»';
+    if(r.target){S.vehicle=r.target;save();renderWalk();await sound('ok');await sayQuick(wk.vSet+r.target)}else{await sound('warn');await sayQuick(wk.notHeard)}
+  }catch(e){setBusy(false);await say(T[S.lang].errNet)}}
+async function sendAssistant(blob){
+  setBusy(true);
+  try{
+    const img=await grab();
+    const f=new FormData();
+    f.append('audio',blob,'speech.'+(blob.type.includes('webm')?'webm':'m4a'));
+    if(img){f.append('image',img,'frame.jpg');lastBlob=img}else if(lastBlob)f.append('image',lastBlob,'frame.jpg');
+    f.append('language',S.lang);f.append('mode',mode.k);f.append('history',JSON.stringify(conv.slice(-6)));
+    f.append('allergens',S.alg||'');f.append('health',S.health||'');if(mode.k==='medicine')f.append('symptom',S.sym||'');f.append('speak',+S.ai?'true':'false');f.append('speed',S.rate);
+    const r=await api('assistant',f);setBusy(false);
+    if(r.heard){$('heard').textContent='🎙 «'+r.heard+'»';conv.push({role:'user',text:r.heard})}
+    if(r.result&&r.action!=='none')conv.push({role:'assistant',text:r.result});conv=conv.slice(-8);
+    await runAssistant(r);
+  }catch(e){setBusy(false);await say(T[S.lang].errNet)}
+  if(handsFree&&!busy&&!rec)setTimeout(startListen,400);
+}
+async function runAssistant(r){
+  const a=r.action;
+  if(a==='error'){await showRes({success:false,result:r.result,error:true});return}
+  if(a==='answer'){await showRes(r,'🎙 '+(r.heard||''));return}
+  if(a==='none'){if(!handsFree){await sound('warn');await say(T[S.lang].notUnderstood)}return}
+  if(a==='stop'){handsFree=false;live=false;render();stopVoice();return}
+  if(a==='sos'){handsFree=false;render();openSos();return}
+  if(a==='repeat'){if(res)await sayResult(res);return}
+  if(a==='language'&&T[r.language]){S.lang=r.language;save()}
+  else if(a==='mode'&&r.mode){mode=modeBy(r.mode)||mode;if(r.target){if(mode.k==='walk'){S.vehicle=r.target;$('vehicle').value=r.target}else $('target').value=r.target}}
+  else if(a==='live'){if(!mode.live)mode=modeBy('walk');handsFree=false;setTimeout(toggleLive,1500)}
+  else if(a==='settings')$('setD').showModal();
+  else if(a==='bigger_text')S.scale=Math.min(2,+(+S.scale+.25).toFixed(2));
+  else if(a==='smaller_text')S.scale=Math.max(.9,+(+S.scale-.25).toFixed(2));
+  else if(a==='contrast')S.contrast=+S.contrast?0:1;
+  save();render();await sound('ok');
+  if(r.result){const p=+S.ai?playB64(r.audio_base64):null;await (p||phoneSay(r.result))}
+}
+function toggleHandsFree(){
+  handsFree=!handsFree;render();buzz(40);
+  if(handsFree)startListen();else{stopListen(true);stopVoice()}
+}
+
+// ---------- SOS ----------
+async function openSos(){
+  const t=T[S.lang];stopVoice();live=false;render();buzz([200,100,200]);
+  if(!S.contact.trim()){$('setD').showModal();say(t.noContact);return}
+  $('sosH').textContent=t.sosT;$('sosMsg').textContent=t.sosPrep;$('sosTo').textContent='→ '+S.contact;
+  $('sSms').textContent=t.sms;$('sWa').textContent=t.wa;$('sCall').textContent=t.call;$('sCancel').textContent=t.cancel;
+  $('sosD').showModal();say(t.sosPrep);
+  const pos=await new Promise(r=>{if(!navigator.geolocation)return r(null);navigator.geolocation.getCurrentPosition(p=>r(p),()=>r(null),{timeout:10000,enableHighAccuracy:true})});
+  const lines=['🆘 '+t.help];
+  if(pos)lines.push(`${t.here} https://maps.google.com/?q=${pos.coords.latitude.toFixed(5)},${pos.coords.longitude.toFixed(5)}`);
+  if(res&&res.success)lines.push(`${t.saw} ${res.result}`);
+  const msg=lines.join('\n'),ph=S.contact.replace(/[^\d+]/g,''),body=encodeURIComponent(msg),ios=/iPhone|iPad/.test(navigator.userAgent);
+  $('sosMsg').textContent=msg;
+  $('sSms').href=`sms:${ph}${ios?'&':'?'}body=${body}`;$('sWa').href=`https://wa.me/${ph.replace('+','')}?text=${body}`;$('sCall').href=`tel:${ph}`;
+}
+
+// ---------- Оқиғалар ----------
+$('modes').onclick=e=>{const b=e.target.closest('.mode');if(b)setMode(modeBy(b.dataset.k))};
+$('shoot').onclick=()=>capture();
+$('liveBtn').onclick=toggleLive;
+$('again').onclick=()=>res&&sayResult(res);
+$('qf').onsubmit=e=>{e.preventDefault();ask($('q').value)};
+$('listenQs').onclick=()=>{buzz(30);listenQs()};
+$('vSay').onclick=()=>{buzz(30);if(dictating&&rec)stopListen(true);else startDictation()};
+$('vClear').onclick=()=>{S.vehicle='';save();renderWalk();buzz(30);sayQuick(T[S.lang].wk.vCleared)};
+$('vehicle').oninput=e=>{S.vehicle=e.target.value;save()};
+$('symListen').onclick=()=>{buzz(30);listenList(T[S.lang].wk.symIntro,'symChips')};
+$('hListen').onclick=()=>{buzz(30);listenList(T[S.lang].wk.hIntro,'hChips')};
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('still').src=URL.createObjectURL(f);$('still').hidden=false;analyze(await shrink(f))};
+let lastTap=0;$('cam').addEventListener('click',()=>{ctx();if(!stream){startCamera();return}const n=Date.now();if(n-lastTap<400){lastTap=0;capture()}else lastTap=n});
+const mic=$('mic');
+mic.addEventListener('pointerdown',e=>{e.preventDefault();pressT=Date.now();if(rec){stopListen(true);return}startListen()});
+mic.addEventListener('pointerup',()=>{if(rec&&Date.now()-pressT>700)stopListen(true)});
+mic.addEventListener('contextmenu',e=>e.preventDefault());
+$('hfBtn').onclick=toggleHandsFree;
+$('sosBtn').onclick=openSos;$('sCancel').onclick=()=>$('sosD').close();
+for(const a of ['sSms','sWa','sCall'])$(a).addEventListener('click',()=>setTimeout(()=>$('sosD').close(),300));
+$('setBtn').onclick=()=>{$('contact').value=S.contact;$('alg').value=S.alg;$('health').value=S.health||'';$('setD').showModal()};
+$('closeSet').onclick=()=>$('setD').close();
+$('contact').oninput=e=>{S.contact=e.target.value;save()};$('alg').oninput=e=>{S.alg=e.target.value;save();renderAlg()};
+$('algNote').onclick=()=>$('setBtn').click();
+$('health').oninput=e=>{S.health=e.target.value;save();renderHealth()};
+const seg=(id,fn)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;fn(b.dataset.v);save();render()};
+seg('segLang',v=>S.lang=v);
+seg('segSize',v=>S.scale=v==='-'?Math.max(.9,+(+S.scale-.1).toFixed(2)):v==='+'?Math.min(2,+(+S.scale+.1).toFixed(2)):+v);
+seg('segFont',v=>S.font=v);seg('segContrast',v=>S.contrast=+v);seg('segRate',v=>S.rate=+v);seg('segVoice',v=>S.ai=+v);
+document.addEventListener('keydown',e=>{if(e.target.matches('input'))return;if(e.code==='Space'){e.preventDefault();capture()}});
+
+render();startCamera();
+}
+</script>
+</body>
+</html>

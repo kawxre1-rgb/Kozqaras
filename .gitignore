@@ -10,3 +10,11 @@ build/
 .idea/
 .vscode/
 .DS_Store
+
+# Android
+android-app/.gradle/
+android-app/app/build/
+android-app/build/
+android-app/app/src/main/assets/web/
+local.properties
+*.apk

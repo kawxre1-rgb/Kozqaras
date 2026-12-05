@@ -26,9 +26,10 @@ async def with_audio(result: dict, speak: bool, language: str, speed: float) -> 
     return result
 
 
-async def run(image, mode, language, target=None, allergens="", live=False, speak=True, speed=1.0):
+async def run(image, mode, language, target=None, allergens="", live=False, speak=True, speed=1.0, health="", symptom=""):
     data = await read_image(image)
-    result = await analyze_image(data, mode=mode, language=language, target=target, allergens=allergens, live=live)
+    result = await analyze_image(data, mode=mode, language=language, target=target, allergens=allergens, live=live,
+                                 health=health, symptom=symptom)
     return await with_audio(result, speak, language, speed)
 
 
@@ -58,10 +59,10 @@ async def translate_image(
 # ---------- Жаңа режимдер ----------
 
 @router.post("/walk")
-async def walk(image: UploadFile = File(...), language: str = Form("kk"),
+async def walk(image: UploadFile = File(...), language: str = Form("kk"), target: str = Form(""),
                live: bool = Form(True), speak: bool = Form(True), speed: float = Form(1.0)):
-    """Жолда режимі: кедергілер, баспалдақ, көлік туралы қысқа ескерту."""
-    return await run(image, "walk", language, live=live, speak=speak, speed=speed)
+    """Жолда режимі: кедергілер, бағдаршам, көліктер (маркасы, түсі, нөмірі, автобус маршруты) және күткен көлік."""
+    return await run(image, "walk", language, target=target.strip() or None, live=live, speak=speak, speed=speed)
 
 @router.post("/bus")
 async def bus(image: UploadFile = File(...), language: str = Form("kk"),
@@ -75,10 +76,18 @@ async def product(image: UploadFile = File(...), language: str = Form("kk"), all
     """Өнім көмекшісі: атауы, бағасы, мерзімі, құрамы, аллергендер."""
     return await run(image, "product", language, allergens=allergens, speak=speak, speed=speed)
 
+@router.post("/medicine")
+async def medicine(image: UploadFile = File(...), language: str = Form("kk"), allergens: str = Form(""),
+                   health: str = Form(""), symptom: str = Form(""),
+                   speak: bool = Form(True), speed: float = Form(1.0)):
+    """Дәрі көмекшісі: атауы, не үшін, мерзімі, қаптамадағы ескертулер мен адамның жағдайы."""
+    return await run(image, "medicine", language, allergens=allergens, speak=speak, speed=speed, health=health, symptom=symptom)
+
 @router.post("/ask")
 async def ask(image: UploadFile = File(...), question: str = Form(...), language: str = Form("kk"),
+              allergens: str = Form(""), health: str = Form(""), symptom: str = Form(""),
               speak: bool = Form(True), speed: float = Form(1.0)):
     """Суретке сұрақ қою: «Бағасы қанша?»"""
     data = await read_image(image)
-    result = await ask_about_image(data, question, language)
+    result = await ask_about_image(data, question, language, allergens, health, symptom)
     return await with_audio(result, speak, language, speed)

@@ -20,7 +20,7 @@ class SeeForMeApp extends StatelessWidget {
       builder: (context, _) {
         final s = AppSettings.instance;
         return MaterialApp(
-          title: 'Közqaras',
+          title: 'Kozqaras',
           debugShowCheckedModeBanner: false,
           theme: s.highContrast ? _contrastTheme(s.fontFamily) : _normalTheme(s.fontFamily),
           // Қаріп өлшемін бүкіл қосымшаға қолданамыз

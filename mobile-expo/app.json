@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Közqaras",
-    "slug": "kozqaras",
+    "name": "SeeForMe AI",
+    "slug": "seeforme-ai",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",

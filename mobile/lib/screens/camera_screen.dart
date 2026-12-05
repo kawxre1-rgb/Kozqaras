@@ -127,8 +127,8 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
     try {
       final pic = await c.takePicture();
       await _analyzeFile(File(pic.path), live: live);
-    } catch (e) {
-      _onError(e);
+    } catch (_) {
+      _onError();
     }
   }
 
@@ -140,21 +140,18 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
       if (!mounted) return;
       setState(() => _busy = false);
       await _show(r);
-    } catch (e) {
-      _onError(e);
+    } catch (_) {
+      _onError();
     }
   }
 
-  void _onError([Object? e]) {
+  void _onError() {
     if (!mounted) return;
     setState(() {
       _busy = false;
       _live = false;
     });
-    // Сервер жауап берсе — нақты себебін көрсетеміз, әйтпесе байланыс қатесі
-    final msg = e is ServerException ? '${L.t('serverSays')}: ${e.message}' : L.t('serverError');
-    _show(AiResult(success: false, mode: _mode.key, result: msg));
-    _voice.speak(msg);
+    _show(AiResult(success: false, mode: _mode.key, result: L.t('serverError')));
   }
 
   /// Нәтижені көрсету + діріл + дыбыс сигналы (радар) + бірден дауыстап айту
@@ -184,8 +181,8 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
       if (!mounted) return;
       setState(() => _busy = false);
       await _show(r);
-    } catch (e) {
-      _onError(e);
+    } catch (_) {
+      _onError();
     }
   }
 
@@ -259,8 +256,8 @@ class _CameraScreenState extends State<CameraScreen> with WidgetsBindingObserver
       if (!mounted) return;
       setState(() => _busy = false);
       await _runCommand(c);
-    } catch (e) {
-      _voice.speak(e is ServerException ? '${L.t('serverSays')}: ${e.message}' : L.t('serverError'));
+    } catch (_) {
+      _voice.speak(L.t('serverError'));
     } finally {
       if (mounted && _busy) setState(() => _busy = false);
     }

@@ -1,105 +1,57 @@
-# Flutter (mobile/) нұсқасынан Android APK және iPhone IPA жинау.
+# Közqaras Android қосымшасы (android-app/): веб-қосымша (backend/web) APK ішіне салынады.
 # GitHub-қа push жасалғанда немесе Actions → Run workflow басылғанда іске қосылады.
-# Дайын файлдар «Releases» бөліміне шығады.
-name: Android APK + iOS IPA (Flutter)
+# Дайын APK «Releases» бөліміне шығады — телефоннан сілтеме арқылы жүктеледі.
+name: Android APK
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['mobile/**', '.github/workflows/android-apk.yml']
+    paths: ['android-app/**', 'backend/web/**', '.github/workflows/android-apk.yml']
 
 permissions:
   contents: write
 
 jobs:
-  android:
+  build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: mobile
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
-      - uses: subosito/flutter-action@v2
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          channel: stable
-          cache: true
-      - name: Create platform folders
-        run: flutter create . --platforms=android,ios --org kz.kozqaras --project-name see_for_me_ai
-      - name: Add permissions (camera, mic, location, SOS, http server)
-        run: python3 setup_platforms.py || true
-      - name: Set app name
-        run: sed -i 's/android:label="[^"]*"/android:label="Közqaras"/' android/app/src/main/AndroidManifest.xml
-      - name: Get packages
-        run: flutter pub get
-      - name: App icon (Közqaras logo)
-        run: dart run flutter_launcher_icons
-      - name: Check code (errors only)
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings lib
-      - name: Build release APK
+          gradle-version: '8.11.1'
+
+      - name: Put the web app inside the APK
         run: |
-          flutter build apk --release
-          cp build/app/outputs/flutter-apk/app-release.apk Kozqaras.apk
+          rm -rf android-app/app/src/main/assets/web
+          mkdir -p android-app/app/src/main/assets
+          cp -r backend/web android-app/app/src/main/assets/web
+
+      - name: Build APK
+        working-directory: android-app
+        run: |
+          gradle assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../Kozqaras.apk
+
       - uses: actions/upload-artifact@v4
         with:
-          name: android
-          path: mobile/Kozqaras.apk
+          name: Kozqaras-apk
+          path: Kozqaras.apk
 
-  ios:
-    runs-on: macos-latest
-    defaults:
-      run:
-        working-directory: mobile
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-      - name: Create platform folders
-        run: flutter create . --platforms=android,ios --org kz.kozqaras --project-name see_for_me_ai
-      - name: Add permissions (camera, mic, location, SOS, http server)
-        run: python3 setup_platforms.py || true
-      - name: Set app name
-        run: |
-          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Közqaras" ios/Runner/Info.plist
-          /usr/libexec/PlistBuddy -c "Set :CFBundleName Kozqaras" ios/Runner/Info.plist
-      - name: Get packages
-        run: flutter pub get
-      - name: App icon (Közqaras logo)
-        run: dart run flutter_launcher_icons
-      - name: Build iOS app (unsigned)
-        run: flutter build ios --release --no-codesign
-      - name: Package IPA
-        run: |
-          mkdir -p Payload
-          cp -R build/ios/iphoneos/Runner.app Payload/
-          zip -qr Kozqaras.ipa Payload
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ios
-          path: mobile/Kozqaras.ipa
-
-  release:
-    needs: [android, ios]
-    if: always() && needs.android.result == 'success'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: out
-          merge-multiple: true
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.3.${{ github.run_number }}
-          name: Közqaras v0.3.${{ github.run_number }}
+          tag_name: v1.0.${{ github.run_number }}
+          name: Közqaras v1.0.${{ github.run_number }} (Android)
           body: |
             **Android:** төмендегі **Kozqaras.apk** файлын телефонда жүктеп, ашыңыз. «Белгісіз көздерден орнатуға» рұқсат беріңіз.
-            **iPhone:** **Kozqaras.ipa** файлын компьютерде Sideloadly арқылы өз Apple ID-іңізбен орнатыңыз (тегін Apple ID — 7 күн жұмыс істейді). Нұсқаулық: IOS-IPA.md
-            Қосымшада ⚙️ Баптаулар → Сервер мекенжайы өрісіне серверіңіздің мекенжайын жазыңыз.
-          files: out/*
+            Бірінші ашқанда сервер мекенжайын жазыңыз: компьютер `192.168.x.x:8000`, cloudflared немесе Render сілтемесі.
+          files: Kozqaras.apk

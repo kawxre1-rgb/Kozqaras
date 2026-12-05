@@ -1,0 +1,37 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'kz.kozqaras.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'kz.kozqaras.app'
+        minSdk 24
+        targetSdk 35
+        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+        versionName "1.0.${System.getenv('GITHUB_RUN_NUMBER') ?: '0'}"
+    }
+
+    // Хакатон/демо кілті: әр жаңа APK ескісінің үстінен орнатылуы үшін тұрақты қолтаңба.
+    // Play Market-ке шығарғанда бөлек, құпия кілт жасаңыз.
+    signingConfigs {
+        demo {
+            storeFile file('kozqaras-demo.keystore')
+            storePassword 'kozqaras'
+            keyAlias 'kozqaras'
+            keyPassword 'kozqaras'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.demo
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

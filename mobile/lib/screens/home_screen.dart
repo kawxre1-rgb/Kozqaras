@@ -109,7 +109,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final contrast = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Közqaras',
+        title: const Text('Kozqaras',
             style: TextStyle(fontWeight: FontWeight.w800)),
         actions: [
           Padding(
@@ -133,9 +133,8 @@ class _HomeScreenState extends State<HomeScreen> {
             tooltip: L.t('info'),
             onPressed: () => showAboutDialog(
               context: context,
-              applicationName: 'Közqaras',
-              applicationVersion: '0.3.4',
-              applicationIcon: Image.asset('assets/icon.png', width: 56),
+              applicationName: 'Kozqaras',
+              applicationVersion: '0.2.0',
               children: [
                 Text(L.t('about')),
               ],
@@ -148,17 +147,6 @@ class _HomeScreenState extends State<HomeScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            // Közqaras логотипі
-            Semantics(
-              label: 'Közqaras',
-              image: true,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24)),
-                child: Image.asset('assets/logo.png', height: 130, fit: BoxFit.contain),
-              ),
-            ),
-            const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
