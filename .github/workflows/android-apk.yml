@@ -1,7 +1,7 @@
-# Flutter (mobile/) нұсқасынан Android APK жинау.
-# GitHub-қа push жасалғанда немесе Actions → «Android APK (Flutter)» → Run workflow басылғанда іске қосылады.
-# Дайын APK «Releases» бөліміне шығады: телефоннан сілтеме арқылы жүктеуге болады.
-name: Android APK (Flutter)
+# Flutter (mobile/) нұсқасынан Android APK және iPhone IPA жинау.
+# GitHub-қа push жасалғанда немесе Actions → Run workflow басылғанда іске қосылады.
+# Дайын файлдар «Releases» бөліміне шығады.
+name: Android APK + iOS IPA (Flutter)
 
 on:
   workflow_dispatch:
@@ -13,59 +13,93 @@ permissions:
   contents: write
 
 jobs:
-  build:
+  android:
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: mobile
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
-
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-
-      - name: Create Android platform folder
-        run: flutter create . --platforms=android --org kz.kozqaras --project-name see_for_me_ai
-
+      - name: Create platform folders
+        run: flutter create . --platforms=android,ios --org kz.kozqaras --project-name see_for_me_ai
       - name: Add permissions (camera, mic, location, SOS, http server)
         run: python3 setup_platforms.py || true
-
       - name: Set app name
         run: sed -i 's/android:label="[^"]*"/android:label="Közqaras"/' android/app/src/main/AndroidManifest.xml
-
       - name: Get packages
         run: flutter pub get
-
       - name: App icon (Közqaras logo)
         run: dart run flutter_launcher_icons
-
       - name: Check code (errors only)
         run: flutter analyze --no-fatal-infos --no-fatal-warnings lib
-
       - name: Build release APK
         run: |
           flutter build apk --release
           cp build/app/outputs/flutter-apk/app-release.apk Kozqaras.apk
-
       - uses: actions/upload-artifact@v4
         with:
-          name: Kozqaras-apk
+          name: android
           path: mobile/Kozqaras.apk
 
+  ios:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Create platform folders
+        run: flutter create . --platforms=android,ios --org kz.kozqaras --project-name see_for_me_ai
+      - name: Add permissions (camera, mic, location, SOS, http server)
+        run: python3 setup_platforms.py || true
+      - name: Set app name
+        run: |
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Közqaras" ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleName Kozqaras" ios/Runner/Info.plist
+      - name: Get packages
+        run: flutter pub get
+      - name: App icon (Közqaras logo)
+        run: dart run flutter_launcher_icons
+      - name: Build iOS app (unsigned)
+        run: flutter build ios --release --no-codesign
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/ios/iphoneos/Runner.app Payload/
+          zip -qr Kozqaras.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios
+          path: mobile/Kozqaras.ipa
+
+  release:
+    needs: [android, ios]
+    if: always() && needs.android.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.3.${{ github.run_number }}
-          name: Közqaras v0.3.${{ github.run_number }} (Android)
+          name: Közqaras v0.3.${{ github.run_number }}
           body: |
-            Android телефонға орнату: төмендегі **Kozqaras.apk** файлын жүктеп, ашыңыз.
-            «Белгісіз көздерден орнатуға» рұқсат сұраса, рұқсат беріңіз.
+            **Android:** төмендегі **Kozqaras.apk** файлын телефонда жүктеп, ашыңыз. «Белгісіз көздерден орнатуға» рұқсат беріңіз.
+            **iPhone:** **Kozqaras.ipa** файлын компьютерде Sideloadly арқылы өз Apple ID-іңізбен орнатыңыз (тегін Apple ID — 7 күн жұмыс істейді). Нұсқаулық: IOS-IPA.md
             Қосымшада ⚙️ Баптаулар → Сервер мекенжайы өрісіне серверіңіздің мекенжайын жазыңыз.
-          files: mobile/Kozqaras.apk
+          files: out/*
