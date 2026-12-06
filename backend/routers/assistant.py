@@ -1,3 +1,4 @@
+import re
 """Еркін дауыстық көмекші.
 
 Адам кез келген сұрағын өз сөзімен айтады: «Бұл сүттің бағасы қанша?», «Алдымда кедергі бар ма?»,
@@ -50,6 +51,25 @@ Never identify real people by face. Give no medical advice beyond what is printe
 Return ONLY JSON:
 {{"action":string,"heard":string,"speech":string,"mode":string|null,"target":string|null,"language":string|null,
 "confidence":integer 0-100,"found":true|false|null,"direction":"left"|"center"|"right"|null,"expired":true|false|null,"allergens":[string]}}"""
+
+
+MODE_WORDS = [
+    ("medicine", r"дәрі|лекарств|таблетк|medicine|pill|ilaç"),
+    ("product", r"өнім|тауар|товар|продукт|product|ürün"),
+    ("translate", r"аудар|перевод|переведи|translat|çevir"),
+    ("read_text", r"мәтін|оқы|текст|читать|прочитай|чтение|read|text|metin|oku"),
+    ("find_object", r"зат|табу|тап|найди|найти|поиск|find|bul"),
+    ("walk", r"жол|көлік|автобус|дорог|в пути|транспорт|walk|bus|road|yol|otobüs|araç"),
+    ("describe_scene", r"айнала|сипатта|вокруг|окружени|around|scene|çevre|etraf"),
+]
+
+
+def quick_mode(text: str) -> str | None:
+    t = text.lower()
+    for mode, pattern in MODE_WORDS:
+        if re.search(r"(?<!\w)(" + pattern + ")", t):
+            return mode
+    return None
 
 
 @router.post("/assistant")
@@ -115,6 +135,15 @@ async def assistant(
             warning = "⚠️ " + ", ".join(allergens_found)
         elif conf < 60:
             warning = LOW_CONFIDENCE.get(reply_lang, LOW_CONFIDENCE["kk"])
+
+    # Қысқа команда («өнім», «дәрі», «жол»…) — режимге сенімді түрде ауысу
+    heard_text = str(d.get("heard") or "")
+    quick = quick_mode(heard_text)
+    is_question = re.search(r"(?<!\w)(не|қанша|қандай|қайда|ма|ме|ба|бе|па|пе|ше|что|сколько|какой|какая|где|ли|what|how|which|where|ne|kaç|hangi|nerede|mı|mi|mu|mü)(?!\w)|\?", heard_text.lower())
+    if quick and action not in ("sos", "language", "stop", "live") and len(heard_text.split()) <= 4 \
+            and (action != "answer" or not is_question):
+        action, d["mode"] = "mode", quick
+        speech = ""
 
     result = {
         "success": True,

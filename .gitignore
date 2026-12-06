@@ -18,3 +18,7 @@ android-app/build/
 android-app/app/src/main/assets/web/
 local.properties
 *.apk
+
+# ISSAI қазақ дауысы (~128 МБ, GitHub-қа сыймайды): python download_issai.py
+backend/models/
+models/

@@ -1,5 +1,5 @@
 # Render.com арқылы сайтты интернетке шығару (тегін жоспар).
-# render.com → New → Blueprint → осы репозиторийді таңдаңыз → GEMINI_API_KEY енгізіңіз.
+# render.com → New → Blueprint → осы репозиторийді таңдаңыз → кілттерді енгізіңіз.
 services:
   - type: web
     name: kozqaras
@@ -10,7 +10,9 @@ services:
     startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     envVars:
-      - key: GEMINI_API_KEY
+      - key: GEMINI_API_KEYS
+        sync: false
+      - key: GITHUB_TOKEN
         sync: false
       - key: PYTHON_VERSION
         value: "3.12.8"

@@ -293,5 +293,6 @@ for(const b of document.querySelectorAll('.lang button'))b.onclick=()=>{lang=b.d
 render();
 }
 </script>
+<script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));</script>
 </body>
 </html>

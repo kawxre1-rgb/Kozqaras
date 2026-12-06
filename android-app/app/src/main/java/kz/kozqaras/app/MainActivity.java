@@ -73,6 +73,8 @@ public class MainActivity extends Activity {
             + "if(api&&N)u=N.server()+u;var p=f.call(this,u,o);"
             + "if(api&&N)p=p.catch(function(e){N.serverDown();throw e;});return p;};"
             + "window.kozqarasServer=function(){N&&N.openServerSettings();};"
+            // Service worker APK ішінде керек емес (файлдар телефонда тұр)
+            + "if(navigator.serviceWorker){try{navigator.serviceWorker.register=function(){return Promise.reject(new Error('sw off'));};}catch(e){}}"
             + "})();</script>";
 
     @Override
