@@ -1,52 +1,37 @@
 {
   "expo": {
-    "name": "SeeForMe AI",
-    "slug": "seeforme-ai",
+    "name": "Közqaras",
+    "slug": "kozqaras",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
-        "NSCameraUsageDescription": "Жанар айналаңызды сипаттау үшін камераны пайдаланады.",
-        "NSMicrophoneUsageDescription": "Жанарды дауыспен басқару үшін микрофон керек.",
+        "NSCameraUsageDescription": "Közqaras айналаңызды сипаттау үшін камераны пайдаланады.",
+        "NSMicrophoneUsageDescription": "Közqaras-қа дауыспен сұрақ қою үшін микрофон керек.",
         "NSLocationWhenInUseUsageDescription": "SOS хабарламасына орныңызды қосу үшін керек."
-      }
+      },
+      "bundleIdentifier": "kz.kozqaras.expo"
     },
     "android": {
+      "package": "kz.kozqaras.expo",
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "MODIFY_AUDIO_SETTINGS",
+        "ACCESS_FINE_LOCATION"
+      ],
       "adaptiveIcon": {
-        "backgroundColor": "#FFD400",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/android-icon-foreground.png"
       }
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": [
-      [
-        "expo-audio",
-        {
-          "microphonePermission": "Жанарды дауыспен басқару үшін микрофон керек."
-        }
-      ],
-      [
-        "expo-camera",
-        {
-          "cameraPermission": "Жанар айналаңызды сипаттау үшін камераны пайдаланады.",
-          "recordAudioAndroid": false
-        }
-      ],
-      [
-        "expo-location",
-        {
-          "locationWhenInUsePermission": "SOS хабарламасына орныңызды қосу үшін керек."
-        }
-      ],
-      "expo-font"
-    ],
-    "backgroundColor": "#0B0B0B"
+    "plugins": [],
+    "backgroundColor": "#FFFFFF"
   }
 }
